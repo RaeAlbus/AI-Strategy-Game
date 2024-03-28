@@ -22,10 +22,13 @@ public class TerrainMeshGeneration : MonoBehaviour
     private Vector2[] uvs;
     private Dictionary<Vector2, float> heightMapping;
     private Dictionary<Vector2, int> positionIndexMapping;
+    [SerializeField]
+    private bool autoSetOffset = true;
 
     // Start is called before the first frame update
     void Start()
     {
+        
         
     }
 
@@ -57,7 +60,11 @@ public class TerrainMeshGeneration : MonoBehaviour
     public void CustomGenerate(Vector3 offset,int width=1,int depth=1,float step=1)
     {
         CheckAddRequirements();
-        
+        if (autoSetOffset)
+        {
+            offset = new Vector3(-width / 2.0f, 0, -depth / 2.0f);
+        }
+
         int index = 0;
 
         // Define the initial vertices for this mesh.
