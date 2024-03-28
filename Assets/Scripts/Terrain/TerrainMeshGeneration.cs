@@ -1,0 +1,219 @@
+using System.Collections;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEngine;
+
+public class TerrainMeshGeneration : MonoBehaviour
+{
+    private MeshFilter meshFilter;
+    private MeshRenderer meshRenderer;
+    [SerializeField]
+    private int width = 1;
+    [SerializeField]
+    private int depth = 1;
+    [SerializeField]
+    private float step = 1;
+    [SerializeField]
+    private Vector3 offset;
+
+    private Vector3[] vertices;
+    private int[] triangles;
+    private Vector3[] normals;
+    private Vector2[] uvs;
+    private Dictionary<Vector2, float> heightMapping;
+    private Dictionary<Vector2, int> positionIndexMapping;
+    [SerializeField]
+    private bool autoSetOffset = true;
+
+    // Start is called before the first frame update
+    void Start()
+    {
+        
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    private void CheckAddRequirements()
+    {
+        meshFilter = gameObject.GetComponent<MeshFilter>();
+        if (meshFilter == null)
+        {
+            meshFilter = this.gameObject.AddComponent<MeshFilter>();
+        }
+        meshRenderer = gameObject.GetComponent<MeshRenderer>();
+        if(meshRenderer == null)
+        {
+            meshRenderer = this.gameObject.AddComponent<MeshRenderer>();
+        }
+        heightMapping = new Dictionary<Vector2, float>();
+        positionIndexMapping = new Dictionary<Vector2, int>();
+    }
+    public void Generate()
+    {
+        CustomGenerate(offset,width, depth, step);
+    }
+    public void CustomGenerate(Vector3 offset,int width=1,int depth=1,float step=1)
+    {
+        CheckAddRequirements();
+        if (autoSetOffset)
+        {
+            offset = new Vector3(-width / 2.0f, 0, -depth / 2.0f);
+        }
+
+        int index = 0;
+
+        // Define the initial vertices for this mesh.
+        vertices = new Vector3[(width + 1) * (depth + 1)];
+        normals = new Vector3[vertices.Length];
+        uvs = new Vector2[vertices.Length];
+        for (int z =0; z < depth+1; z++)
+        {
+            for(int x =0; x < width+1; x++)
+            {
+                // Set vertices
+                vertices[index] = new Vector3(x*step,0,z*step)+offset;
+                // Append position as keys for quick lookup.
+                heightMapping[new Vector2(vertices[index].x, vertices[index].z)] = 0;
+                positionIndexMapping[new Vector2(vertices[index].x, vertices[index].z)] = index;
+                
+                normals[index] = Vector3.up;
+                uvs[index] = new Vector2((float)x / width, (float)z / depth);
+                index++;
+            }
+        }
+        //Define the triangles of this mesh
+        triangles = new int[width*depth*6];
+ 
+        index = 0;
+        for (int z = 0; z < depth; z++)
+        {
+            for(int x = 0; x < width; x++)
+            {
+                //First Triangle of Quad:
+                //get current triangle index by `length of row` * `current row index` + x.
+                triangles[index] = z * (width + 1) + x;
+                triangles[index + 1] = (z + 1) * (width + 1) + x;
+                triangles[index + 2] = z * (width + 1) + x + 1;
+
+                triangles[index + 3] = z * (width + 1) + x + 1;
+                triangles[index + 4] = (z + 1) * (width + 1) + x;
+                triangles[index + 5] = (z + 1) * (width + 1) + x + 1;
+
+                index += 6;
+
+            }
+        }
+
+        Mesh mesh = new Mesh { name = "Procedural Terrain" };
+        mesh.vertices = vertices;
+        mesh.triangles = triangles;
+        mesh.normals = normals;
+        mesh.uv = uvs;
+        meshFilter.mesh = mesh;
+        
+    }
+    
+    /// <summary>
+    /// Get the projected height of a position on this mesh. Default is 0 if no x,z position is found.
+    /// </summary>
+    /// <param name="position"> Position you're testing</param>
+    /// <returns></returns>
+    public float GetHeight(Vector3 position)
+    {
+        Vector2 mapped = new Vector2(position.x, position.z);
+        if (heightMapping.ContainsKey(mapped))
+        {
+            return heightMapping[mapped];
+        }
+        ///If no position is found, find closest.
+        float minDist = Mathf.Infinity;
+        Vector2 closest = Vector2.positiveInfinity;
+        foreach(var pair in heightMapping)
+        {
+            float dist = Vector2.Distance(mapped,pair.Key);
+            if (dist < minDist)
+            {
+                minDist = dist; 
+                closest = pair.Key;
+            }
+        }
+
+        return heightMapping[closest];
+    }
+
+    public Vector2 GetClosestPosition(Vector3 position)
+    {
+        ///If no position is found, find closest.
+        float minDist = Mathf.Infinity;
+        Vector2 closest = Vector2.positiveInfinity;
+        foreach (var pair in heightMapping)
+        {
+            float dist = Vector2.Distance(new Vector2(position.x,position.z), pair.Key);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                closest = pair.Key;
+            }
+        }
+        return closest;
+    }
+
+    /// <summary>
+    /// Set the heights given a mapping of 2D positions on mesh to their respective heights.
+    /// </summary>
+    /// <param name="heightMaps"></param>
+    public void SetHeights(Dictionary<Vector2, float> heightMaps)
+    {
+        foreach(var pair in heightMaps)
+        {
+            int index = positionIndexMapping[pair.Key];
+            float height = pair.Value;
+            heightMapping[pair.Key] = height;
+            vertices[index] = new Vector3(pair.Key.x, height, pair.Key.y);
+
+        }
+        meshFilter.mesh.vertices = vertices;
+        RecalculateNormals();
+    }
+
+    private void RecalculateNormals()
+    {
+        for (int index = 0; index < vertices.Length; index++)
+        {
+            Vector3 sumOfCrossProducts = Vector3.zero;
+            Vector3 vertex = vertices[index];
+
+            // Convert the vertex index back to x,z grid position to find neighbors
+            int x = index % (width + 1);
+            int z = index / (width + 1);
+
+            // For each vertex, consider four direct neighbors (up, down, left, right) to form vectors
+            // calculate cross products for these vectors.
+            if (x > 0 && z > 0 && x < width && z < depth)
+            {
+                Vector3 left = vertices[index - 1] - vertex;
+                Vector3 right = vertices[index + 1] - vertex;
+                Vector3 down = vertices[index - (width + 1)] - vertex;
+                Vector3 up = vertices[index + (width + 1)] - vertex;
+
+                // Calculate cross products and sum them
+                sumOfCrossProducts += Vector3.Cross(up, right).normalized;
+                sumOfCrossProducts += Vector3.Cross(right, down).normalized;
+                sumOfCrossProducts += Vector3.Cross(down, left).normalized;
+                sumOfCrossProducts += Vector3.Cross(left, up).normalized;
+            }
+
+            // The average of the cross products gives a rough approximation of the normal
+            normals[index] = sumOfCrossProducts.normalized;
+        }
+
+        // After calculating all normals, update the mesh
+        meshFilter.mesh.normals = normals;
+    }
+
+}
