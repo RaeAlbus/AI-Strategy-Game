@@ -37,10 +37,12 @@ public class TerrainMeshGeneration : MonoBehaviour
 
     private void CheckAddRequirements()
     {
+        meshFilter = gameObject.GetComponent<MeshFilter>();
         if (meshFilter == null)
         {
             meshFilter = this.gameObject.AddComponent<MeshFilter>();
         }
+        meshRenderer = gameObject.GetComponent<MeshRenderer>();
         if(meshRenderer == null)
         {
             meshRenderer = this.gameObject.AddComponent<MeshRenderer>();
