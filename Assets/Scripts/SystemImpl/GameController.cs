@@ -4,15 +4,35 @@ using UnityEngine;
 
 public class GameController : MonoBehaviour
 {
-    [SerializeField]
-    private APlayer[] m_players;
+    public static GameController Instance;
 
-    private int m_currentPhase = 0;
+    // screw good OoD. I'm designing this Slay-the-Spire style.
+    [HideInInspector] public EventQueue EventQueue;
+    [HideInInspector] public AreaView AreaView;
+
+    [SerializeField] private APlayer[] m_players;
+
+    private int m_currentPhase = -1;
+
+    private void Awake()
+    {
+        if (Instance != null && !Instance.Equals(this)) Destroy(this.gameObject);
+
+        Instance = this;
+
+        EventQueue = GetComponent<EventQueue>();
+    }
 
     private void Start()
     {
-        
+        NextPhase();
     }
 
+    public void NextPhase()
+    {
+        m_currentPhase = (m_currentPhase + 1) % m_players.Length;
+
+        m_players[m_currentPhase].OnTurnStart();
+    }
 
 }

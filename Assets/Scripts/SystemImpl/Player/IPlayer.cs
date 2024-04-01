@@ -4,5 +4,6 @@ using UnityEngine;
 
 public interface IPlayer
 {
-    
+    int GetAllegiance();
+    void OnTurnStart();
 }

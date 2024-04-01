@@ -4,9 +4,8 @@ using UnityEngine;
 
 public interface IEvent
 {
-    void Do();
+    IEnumerator Do();
     void Undo();
 
-    bool IsDone();
     bool CanUndo();
 }

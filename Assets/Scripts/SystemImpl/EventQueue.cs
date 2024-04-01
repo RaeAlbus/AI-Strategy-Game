@@ -4,19 +4,27 @@ using UnityEngine;
 
 public class EventQueue : MonoBehaviour
 {
-    public static EventQueue Instance;
+    private struct EventEntry
+    {
+        public IEvent Event;
+        public bool WasInstant;
 
-    private Queue<IEvent> m_queue;
+        public EventEntry(IEvent e, bool was_instant)
+        {
+            Event = e;
+            WasInstant = was_instant;
+        }
+    }
+
+    private Queue<EventEntry> m_queue;
     private Coroutine m_coroutine;
 
-    private Stack<IEvent> m_history;
+    private Stack<EventEntry> m_history;
 
     private void Awake()
     {
-        if (Instance != null && !Instance.Equals(this)) Destroy(gameObject);
-
-        m_queue = new Queue<IEvent>();
-        m_history = new Stack<IEvent>();
+        m_queue = new Queue<EventEntry>();
+        m_history = new Stack<EventEntry>();
     }
 
     private IEnumerator IEProcessEvents()
@@ -25,9 +33,9 @@ public class EventQueue : MonoBehaviour
         {
             var ev = m_queue.Dequeue();
 
-            ev.Do();
+            m_history.Push(ev);
 
-            yield return new WaitUntil(() => ev.IsDone());
+            yield return ev.Event.Do();
         }
     }
 
@@ -37,16 +45,28 @@ public class EventQueue : MonoBehaviour
         {
             var ev = m_history.Pop();
 
-            if (ev.CanUndo())
-                ev.Undo();
+            if (ev.Event.CanUndo())
+                ev.Event.Undo();
+
+            // if the event we undid was instant (i.e. not a "phase," like
+            // drawing an area), undo the next immediately.
+            if (ev.WasInstant)
+                Undo();
         }
     }
 
     public void AddToQueue(IEvent e)
     {
-        m_queue.Enqueue(e);
+        m_queue.Enqueue(new EventEntry(e, false));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
+    }
+
+    public void DoInstantly(IEvent e)
+    {
+        e.Do();
+
+        m_history.Push(new EventEntry(e, true));
     }
 }

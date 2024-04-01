@@ -6,6 +6,8 @@ public class CursorBehaviour : MonoBehaviour
 {
     [SerializeField] private float m_updateDur = 0.1f;
 
+    [HideInInspector] public GridUnit Selected;
+
     private IGrid m_grid;
 
     private Vector2 m_moveDir;
@@ -36,9 +38,19 @@ public class CursorBehaviour : MonoBehaviour
     // this drops inputs sometimes bc of update cycles but i dont care :)
     public void OnLateralInput(InputAction.CallbackContext context)
     {
-        if (!enabled) return;
+        if (!gameObject.activeInHierarchy) return;
 
         m_moveDir = context.ReadValue<Vector2>();
+    }
+
+    public void OnActivateInput(InputAction.CallbackContext context)
+    {
+        if (!gameObject.activeInHierarchy || !context.performed) return;
+
+        Debug.LogWarning("Check the TODO!");
+
+        // TODO
+        // get the unit at the transform position (sphereoverlap?) and set Selected to it
     }
 
     private IEnumerator IECursorUpdate()

@@ -39,8 +39,10 @@ public class AreaView : MonoBehaviour
     public void DrawArea(List<ICell> cells)
     {
         if (transform.childCount > 0)
-            for (int child_index = transform.childCount - 1; child_index >= 0; --child_index) 
+            for (int child_index = transform.childCount - 1; child_index >= 0; --child_index)
                 Destroy(transform.GetChild(child_index).gameObject);
+
+        if (cells == null || cells.Count <= 0) return;
 
         Vector3 center_offset = 0.5f * m_grid.GetCellScale() * (Vector3.forward + Vector3.right);
 
@@ -51,4 +53,6 @@ public class AreaView : MonoBehaviour
             tile.transform.localScale *= m_grid.GetCellScale();
         }
     }
+
+    public void DumpArea() => DrawArea(null);
 }
