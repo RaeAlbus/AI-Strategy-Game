@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class UnitInterfaceBehaviour : MonoBehaviour
 {
@@ -10,7 +11,12 @@ public class UnitInterfaceBehaviour : MonoBehaviour
     [SerializeField] private Transform m_actionTarget;
     [SerializeField] private Transform m_resourceTarget;
 
-    private List<(TextMeshProUGUI action_name, TextMeshProUGUI resource_name)> m_entries;
+    private GridUnit.ActionEntry m_choice;
+    private GridUnit.ActionEntry[] m_choices;
+    private int m_choiceIndex;
+    
+
+    private List<(string name, TextMeshProUGUI action_name, TextMeshProUGUI resource_name)> m_entries;
 
     private void Awake()
     {
@@ -19,28 +25,66 @@ public class UnitInterfaceBehaviour : MonoBehaviour
 
     private void OnEnable()
     {
+        m_choice = new GridUnit.ActionEntry(-1, string.Empty, null);
+        m_choiceIndex = 0;
+
         m_entries.Clear();
         ClearChildren(m_actionTarget);
         ClearChildren(m_resourceTarget);
     }
 
+    private void OnDisable()
+    {
+        gameObject.SetActive(false);
+    }
+
     public void InitUnitUI(GridUnit unit)
     {
-        var actions = unit.GetUnitActions();
+        m_choices = unit.GetUnitActions();
+        gameObject.SetActive(true);
 
-        foreach (var action in actions)
+        foreach (var action in m_choices)
         {
             GameObject a_name = GameObject.Instantiate(m_prefab, m_actionTarget);
-            a_name.name = "Action: " + action.action_name;
+            a_name.name = "Action: " + action.Name;
             GameObject a_resource = GameObject.Instantiate(m_prefab, m_resourceTarget);
-            a_resource.name = "Resources for Action: " + action.action_name;
+            a_resource.name = "Resources for Action: " + action.Name;
 
-            var entry = (action_name: a_name.GetComponent<TextMeshProUGUI>(), resource_name: a_resource.GetComponent<TextMeshProUGUI>());
+            var entry = (name: action.Name, action_name: a_name.GetComponent<TextMeshProUGUI>(), resource_name: a_resource.GetComponent<TextMeshProUGUI>());
 
             m_entries.Add(entry);
 
-            entry.action_name.text = action.action_name;
-            entry.resource_name.text = action.resources.ToString();
+            entry.action_name.text = action.Name;
+            entry.resource_name.text = action.ResourcesLeft.ToString();
+        }
+    }
+
+    public GridUnit.ActionEntry GetAction() => m_choice;
+
+    public void OnUIPanInput(InputAction.CallbackContext context)
+    {
+        if (enabled && context.performed)
+        {
+            var vec = context.ReadValue<Vector2>();
+
+            if (vec.y != 0)
+            {
+                m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Normal;
+                m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Normal;
+            }
+
+            m_choiceIndex = Mathf.Clamp(m_choiceIndex - (int)vec.y, 0, m_entries.Count);
+
+            m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Bold;
+            m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Bold;
+        }
+    }
+
+    public void OnUISelectInput(InputAction.CallbackContext context)
+    {
+        if (enabled && context.performed && m_choices[m_choiceIndex].ResourcesLeft > 0)
+        {
+            m_choice = m_choices[m_choiceIndex];
         }
     }
 

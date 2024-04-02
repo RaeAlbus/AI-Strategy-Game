@@ -27,6 +27,7 @@ public class PathtraceBehaviour : MonoBehaviour
     private void OnEnable()
     {
         m_lineRenderer.enabled = true;
+        m_lineRenderer.positionCount = 0;
 
         m_priorPos = transform.position;
         m_path.Clear();

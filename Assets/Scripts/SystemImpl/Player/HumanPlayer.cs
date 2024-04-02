@@ -12,12 +12,14 @@ public class HumanPlayer : APlayer
     private IGrid m_grid;
 
     // hacky, but needed. Otherwise, the reference isn't properly passed into the event.
-    private ReferenceContainer<GridUnit> m_selectedUnit; 
+    private ReferenceContainer<GridUnit> m_selectedUnit;
+    private ReferenceContainer<GridUnit.ActionEntry> m_action;
 
     private void Awake()
     {
         m_cursor.gameObject.SetActive(false);
         m_selectedUnit = new ReferenceContainer<GridUnit>();
+        m_action = new ReferenceContainer<GridUnit.ActionEntry>();
     }
 
     private void Start()
@@ -59,8 +61,10 @@ public class HumanPlayer : APlayer
         // do move action
         m_eventQueue.AddToQueue(new MoveUnitEvent(m_selectedUnit, move_path, m_moveSpeed));
 
-        return;
         // open UI for unit
+        m_eventQueue.AddToQueue(new UnitInterfaceToggleEvent(m_selectedUnit, m_action));
+
+        m_eventQueue.AddToQueue(new ProcessActionEvent(m_action));
 
         m_eventQueue.AddToQueue(new NextTurnEvent());
     }
