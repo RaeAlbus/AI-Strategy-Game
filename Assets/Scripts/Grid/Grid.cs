@@ -12,6 +12,7 @@ public interface IGrid
     public ICell GetCellFromPos(Vector2 pos);
     public (int x, int y) GetGridSize();
     public float GetCellScale();
+    public Vector3 GetCellOffset();
     
 }
 
@@ -77,6 +78,11 @@ public class Grid : IGrid
     public Vector3 SnapPositionToGrid(Vector3 position)
     {
         return position; // STUB
+    }
+
+    public Vector3 GetCellOffset()
+    {
+        return Vector3.zero; // STUB
     }
 
 }

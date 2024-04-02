@@ -48,6 +48,12 @@ public class EventQueue : MonoBehaviour
             if (ev.Event.CanUndo())
                 ev.Event.Undo();
 
+            Debug.LogError("SEE TODO!");
+
+            // TODO fix: this doesn't work
+            // it has to re-add the event that was just undone to the front of the queue
+            // meaning it also has to stop and restart the coroutine.
+
             // if the event we undid was instant (i.e. not a "phase," like
             // drawing an area), undo the next immediately.
             if (ev.WasInstant)
@@ -55,9 +61,9 @@ public class EventQueue : MonoBehaviour
         }
     }
 
-    public void AddToQueue(IEvent e)
+    public void AddToQueue(IEvent e, bool skip_instantly = false)
     {
-        m_queue.Enqueue(new EventEntry(e, false));
+        m_queue.Enqueue(new EventEntry(e, skip_instantly));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
@@ -65,7 +71,9 @@ public class EventQueue : MonoBehaviour
 
     public void DoInstantly(IEvent e)
     {
-        e.Do();
+        var enumerator = e.Do();
+
+        while (enumerator.MoveNext());
 
         m_history.Push(new EventEntry(e, true));
     }

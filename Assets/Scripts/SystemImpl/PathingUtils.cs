@@ -1,3 +1,4 @@
+using Priority_Queue;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,6 +12,8 @@ public class PathingUtils
         (0, 1),
         (0, -1)
     };
+
+    private static float CELL_TRAVERSAL_COST = 1f;
 
     public static List<ICell> GetNeighbors(IGrid grid, ICell cell, bool only_passable)
     {
@@ -80,6 +83,66 @@ public class PathingUtils
         }
 
         return area;
+    }
+
+    /// <summary>
+    /// AStar through the grid between the start and end points. DOES NOT INCLUDE THE START POSITION. Todo: doesn't account for varying
+    /// weights of terrain; only looks at fully-passable tiles.
+    /// </summary>
+    /// <param name="grid"></param>
+    /// <param name="sx"></param>
+    /// <param name="sy"></param>
+    /// <param name="dx"></param>
+    /// <param name="dy"></param>
+    /// <returns></returns>
+    public static ICell[] AStar(IGrid grid, int sx, int sy, int dx, int dy)
+    {
+        var frontier = new SimplePriorityQueue<ICell, float>();
+
+        var came_from = new Dictionary<ICell, ICell>();
+        var cost_so_far = new Dictionary<ICell, float>();
+
+        var start_cell = grid.GetCellFromPos(new(sx, sy));
+        var dest_cell = grid.GetCellFromPos(new(dx, dy));
+
+        frontier.Enqueue(start_cell, 0f);
+        came_from[start_cell] = start_cell;
+        cost_so_far[start_cell] = 0f;
+
+        while (frontier.Count > 0)
+        {
+            ICell current = frontier.Dequeue();
+
+            if (current == dest_cell) break;
+
+            foreach (ICell ncell in PathingUtils.GetNeighbors(grid, current, true))
+            {
+                float new_cost = cost_so_far[current] + CELL_TRAVERSAL_COST;
+
+                if (!cost_so_far.ContainsKey(ncell) || new_cost < cost_so_far[ncell])
+                {
+                    cost_so_far[ncell] = new_cost;
+                    float priority = new_cost + ManhattanDistance(ncell, dest_cell);
+                    frontier.Enqueue(ncell, priority);
+                    came_from[ncell] = current;
+                }
+            }
+        }
+
+        // path rebuilding
+        var path = new Stack<ICell>();
+        var step_cell = dest_cell;
+
+        while (came_from.ContainsKey(step_cell))
+        {
+            if (step_cell == start_cell) break;
+
+            path.Push(step_cell);
+
+            step_cell = came_from[step_cell];
+        }
+
+        return path.ToArray();
     }
 
     public static int ManhattanDistance(ICell left, ICell right)

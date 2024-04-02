@@ -2,39 +2,32 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class CursorSelectAllyEvent : AEvent
+public class CursorSelectCellEvent : AEvent
 {
-    private readonly int m_allegiance;
     private readonly CursorBehaviour m_cursor;
 
     private readonly Action m_OnCompleted;
+    private readonly Func<bool> m_Predicate;
 
-    public CursorSelectAllyEvent(int allegiance, CursorBehaviour cursor, Action on_completion)
+    public CursorSelectCellEvent(CursorBehaviour cursor, Func<bool> predicate, Action on_completion = null)
     {
         m_canUndo = true;
-        m_allegiance = allegiance;
         m_cursor = cursor;
 
         m_OnCompleted = on_completion;
+        m_Predicate = predicate;
     }
 
     public override IEnumerator Do()
     {
         m_cursor.gameObject.SetActive(true);
 
-        yield return new WaitUntil(AllySelectedPredicate);
+        yield return new WaitUntil(m_Predicate);
 
         m_cursor.gameObject.SetActive(false);
 
-        m_OnCompleted.Invoke();
+        m_OnCompleted?.Invoke();
     }
 
     public override void Undo() => m_cursor.Selected = null;
-
-    private bool AllySelectedPredicate()
-    {
-        var unit = m_cursor.Selected;
-
-        return unit != null && unit.GetAllegiance() == m_allegiance;
-    }
 }

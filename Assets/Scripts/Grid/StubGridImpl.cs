@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 using Random = System.Random;
 
 // don't use this implementation for the project; it's meant to be just for implementing the system mechanics.
@@ -88,14 +89,19 @@ public class StubGridImpl : MonoBehaviour, IGrid
     {
         var curr_cell = GetCellFromWorldPos(position);
 
-        return curr_cell.GetWorldPos() + 0.5f * GetCellScale() * (Vector3.right + Vector3.forward);
+        return curr_cell.GetWorldPos() + GetCellOffset();
+    }
+
+    public Vector3 GetCellOffset()
+    {
+        return 0.5f * GetCellScale() * (Vector3.right + Vector3.forward);
     }
 
     private void OnDrawGizmosSelected()
     {
         if (m_cellList == null) return;
 
-        Vector3 center_offset = 0.5f * m_cellSize * (Vector3.forward + Vector3.right);
+        Vector3 center_offset = GetCellOffset();
 
         foreach (var cell in m_cellList)
         {

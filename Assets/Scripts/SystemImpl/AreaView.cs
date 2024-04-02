@@ -44,7 +44,7 @@ public class AreaView : MonoBehaviour
 
         if (cells == null || cells.Count <= 0) return;
 
-        Vector3 center_offset = 0.5f * m_grid.GetCellScale() * (Vector3.forward + Vector3.right);
+        Vector3 center_offset = m_grid.GetCellOffset();
 
         foreach (ICell cell in cells)
         {

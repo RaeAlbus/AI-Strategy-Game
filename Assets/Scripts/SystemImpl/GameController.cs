@@ -21,6 +21,7 @@ public class GameController : MonoBehaviour
         Instance = this;
 
         EventQueue = GetComponent<EventQueue>();
+        AreaView = GetComponent<AreaView>();
     }
 
     private void Start()

@@ -6,7 +6,7 @@ public class CursorBehaviour : MonoBehaviour
 {
     [SerializeField] private float m_updateDur = 0.1f;
 
-    [HideInInspector] public GridUnit Selected;
+    [HideInInspector] public ICell Selected;
 
     private IGrid m_grid;
 
@@ -25,6 +25,8 @@ public class CursorBehaviour : MonoBehaviour
 
     private void OnEnable()
     {
+        Selected = null;
+
         if (m_grid == null) return;
 
         m_routine = StartCoroutine(IECursorUpdate());
@@ -32,7 +34,7 @@ public class CursorBehaviour : MonoBehaviour
 
     private void OnDisable()
     {
-        StopCoroutine(m_routine);
+        if (m_routine != null) StopCoroutine(m_routine);
     }
 
     // this drops inputs sometimes bc of update cycles but i dont care :)
@@ -47,10 +49,7 @@ public class CursorBehaviour : MonoBehaviour
     {
         if (!gameObject.activeInHierarchy || !context.performed) return;
 
-        Debug.LogWarning("Check the TODO!");
-
-        // TODO
-        // get the unit at the transform position (sphereoverlap?) and set Selected to it
+        Selected = m_grid.GetCellFromWorldPos(transform.position);
     }
 
     private IEnumerator IECursorUpdate()

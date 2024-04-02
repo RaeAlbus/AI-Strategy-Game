@@ -1,20 +1,27 @@
 using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class DrawMoveAreaEvent : AEvent
 {
-    private GridUnit m_unit;
+    private ReferenceContainer<GridUnit> m_unit;
+    private List<ICell> m_outputCells;
 
-    public DrawMoveAreaEvent(GridUnit unit)
+    public DrawMoveAreaEvent(ReferenceContainer<GridUnit> unit, List<ICell> output_cells)
     {
         m_unit = unit;
         m_canUndo = true;
+
+        m_outputCells = output_cells;
     }
 
     public override IEnumerator Do()
     {
-        var cell_pos = m_unit.GetCurrentCell().GetPos();
+        var cell_pos = m_unit.Value.GetCurrentCell().GetPos();
 
-        var cells = PathingUtils.FloodCellArea(IGrid.Instance, m_unit.GetMove(), (int)cell_pos.x, (int)cell_pos.y);
+        var cells = PathingUtils.FloodCellArea(IGrid.Instance, m_unit.Value.GetMove(), (int)cell_pos.x, (int)cell_pos.y);
+
+        m_outputCells.AddRange(cells);
 
         GameController.Instance.AreaView.DrawArea(cells);
 
