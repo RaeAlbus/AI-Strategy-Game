@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 public class EventQueue : MonoBehaviour
 {
-    private struct EventEntry
+    public struct EventEntry
     {
         public IEvent Event;
         public bool WasInstant;
@@ -13,6 +15,12 @@ public class EventQueue : MonoBehaviour
         {
             Event = e;
             WasInstant = was_instant;
+        }
+
+        public EventEntry(IEvent e)
+        {
+            Event = e;
+            WasInstant = false;
         }
     }
 
@@ -92,6 +100,12 @@ public class EventQueue : MonoBehaviour
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
+    }
+
+    public void AddSequenceToFront(List<EventEntry> sequence)
+    {
+        sequence.AddRange(m_queue);
+        m_queue = sequence;
     }
 
     public void DoInstantly(IEvent e)

@@ -8,5 +8,6 @@ public interface IPlayer
     int GetAllegiance();
     void OnTurnStart();
 
-    IEnumerator IESelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate);
+    void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate);
+    void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path);
 }

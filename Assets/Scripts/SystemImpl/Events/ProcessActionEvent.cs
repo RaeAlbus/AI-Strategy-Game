@@ -19,6 +19,8 @@ public class ProcessActionEvent : AEvent
         m_actionContainer.Value.Behavior.SetPlayer(m_associatedPlayer);
         m_actionContainer.Value.Behavior.SetUnit(m_unitContainer.Value);
 
+        m_unitContainer.Value.DecrementActions();
+
         yield return m_actionContainer.Value.Behavior.ActionEnumeration();
     }
 }

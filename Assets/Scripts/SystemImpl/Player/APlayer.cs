@@ -5,11 +5,30 @@ using UnityEngine;
 
 public abstract class APlayer : MonoBehaviour, IPlayer
 {
-    [SerializeField]
-    protected int m_allegiance;
+    private const string UNIT_TAG = "Unit";
+
+    [SerializeField] protected int m_allegiance;
+
+    protected List<GridUnit> m_alliedUnits;
+
+    protected virtual void Awake()
+    {
+        var unit_objects = GameObject.FindGameObjectsWithTag(UNIT_TAG);
+
+        m_alliedUnits = new();
+
+        foreach (var unit in unit_objects)
+        {
+            if (unit.TryGetComponent<GridUnit>(out var component) && component.GetAllegiance() == m_allegiance)
+            {
+                m_alliedUnits.Add(component);
+            }
+        }
+    }
 
     public int GetAllegiance() => m_allegiance;
 
     public abstract void OnTurnStart();
-    public abstract IEnumerator IESelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate);
+    public abstract void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate);
+    public abstract void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path);
 }

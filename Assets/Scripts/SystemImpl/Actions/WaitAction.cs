@@ -10,4 +10,9 @@ public class WaitAction : AUnitAction
 
         yield break;
     }
+
+    public override bool CanTakeAction(GridUnit prospective_unit)
+    {
+        return true;
+    }
 }

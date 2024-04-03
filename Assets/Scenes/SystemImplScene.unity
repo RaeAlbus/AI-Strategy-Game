@@ -154,7 +154,7 @@ GameObject:
   - component: {fileID: 332900159}
   m_Layer: 0
   m_Name: EnemyUnit
-  m_TagString: Untagged
+  m_TagString: Unit
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -445,7 +445,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_allegiance: 0
   m_cursor: {fileID: 18908058}
-  m_moveSpeed: 30
+  m_freeAction:
+    ResourcesLeft: -1
+    Name: Move
+    Behavior: {fileID: 11400000, guid: d30d79f559480eb449badc8917204703, type: 2}
 --- !u!4 &666950939
 Transform:
   m_ObjectHideFlags: 0
@@ -726,7 +729,7 @@ GameObject:
   - component: {fileID: 955189125}
   m_Layer: 0
   m_Name: Unit
-  m_TagString: Untagged
+  m_TagString: Unit
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

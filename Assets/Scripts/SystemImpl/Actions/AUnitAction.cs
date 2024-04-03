@@ -10,7 +10,13 @@ public abstract class AUnitAction : ScriptableObject
     protected IPlayer p_associatedPlayer;
     protected GridUnit p_associatedUnit;
 
+    public abstract bool CanTakeAction(GridUnit prospective_unit);
     public abstract IEnumerator ActionEnumeration();
+
+    public virtual void TogglePreviewForUnit(GridUnit unit, bool preview_state)
+    {
+        // pass
+    }
 
     public void SetPlayer(IPlayer player) => p_associatedPlayer = player;
     public void SetUnit(GridUnit unit) => p_associatedUnit = unit;

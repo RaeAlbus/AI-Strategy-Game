@@ -11,6 +11,7 @@ public class UnitInterfaceBehaviour : MonoBehaviour
     [SerializeField] private Transform m_actionTarget;
     [SerializeField] private Transform m_resourceTarget;
 
+    private GridUnit m_currentUnit;
     private GridUnit.ActionEntry m_choice;
     private GridUnit.ActionEntry[] m_choices;
     private int m_choiceIndex;
@@ -40,6 +41,7 @@ public class UnitInterfaceBehaviour : MonoBehaviour
 
     public void InitUnitUI(GridUnit unit)
     {
+        m_currentUnit = unit;
         m_choices = unit.GetUnitActions();
         gameObject.SetActive(true);
 
@@ -71,18 +73,30 @@ public class UnitInterfaceBehaviour : MonoBehaviour
             {
                 m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Normal;
                 m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Normal;
+
+                m_entries[m_choiceIndex].action_name.color = Color.black;
+                m_entries[m_choiceIndex].resource_name.color = Color.black;
+
+                m_choices[m_choiceIndex].Behavior.TogglePreviewForUnit(m_currentUnit, false);
             }
 
             m_choiceIndex = Mathf.Clamp(m_choiceIndex - (int)vec.y, 0, m_entries.Count - 1);
 
             m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Bold;
             m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Bold;
+
+            Color to_color = !m_choices[m_choiceIndex].Behavior.CanTakeAction(m_currentUnit) ? Color.red : Color.black;
+
+            m_entries[m_choiceIndex].action_name.color = to_color;
+            m_entries[m_choiceIndex].resource_name.color = to_color;
+
+            m_choices[m_choiceIndex].Behavior.TogglePreviewForUnit(m_currentUnit, true);
         }
     }
 
     public void OnUISelectInput(InputAction.CallbackContext context)
     {
-        if (enabled && context.performed && m_choices[m_choiceIndex].ResourcesLeft > 0)
+        if (enabled && context.performed && m_choices[m_choiceIndex].ResourcesLeft > 0 && m_choices[m_choiceIndex].Behavior.CanTakeAction(m_currentUnit))
         {
             m_choice = m_choices[m_choiceIndex];
         }

@@ -1,10 +1,9 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GridUnit : MonoBehaviour
 {
+    [Serializable]
     public struct ActionEntry
     {
         public int ResourcesLeft;
@@ -64,6 +63,16 @@ public class GridUnit : MonoBehaviour
         {
             Destroy(gameObject);
         } 
+    }
+
+    public void DecrementActions()
+    {
+        --m_actionCount;
+    }
+
+    public bool HasActionsLeft()
+    {
+        return m_actionCount > 0;
     }
 
     public int GetAllegiance() => m_allegiance;

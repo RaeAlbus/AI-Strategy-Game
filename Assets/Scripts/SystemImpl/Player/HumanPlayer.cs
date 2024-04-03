@@ -1,14 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class HumanPlayer : APlayer
 {
     [SerializeField] private CursorBehaviour m_cursor;
-    [SerializeField] private float m_moveSpeed = 10f;
+    [SerializeField] private GridUnit.ActionEntry m_freeAction;
 
     private EventQueue m_eventQueue;
     private IGrid m_grid;
@@ -17,8 +16,10 @@ public class HumanPlayer : APlayer
     private ReferenceContainer<GridUnit> m_selectedUnit;
     private ReferenceContainer<GridUnit.ActionEntry> m_action;
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+
         m_cursor.gameObject.SetActive(false);
         m_selectedUnit = new ReferenceContainer<GridUnit>();
         m_action = new ReferenceContainer<GridUnit.ActionEntry>();
@@ -38,37 +39,8 @@ public class HumanPlayer : APlayer
         // show cursor and select a cell that has an allied unit
         m_eventQueue.AddToQueue(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate));
 
-        // draw the move area for that unit
-        // alternative would be to make this AddToQueue a DoInstantly lambda in the CursorSelectCallEvent's
-        // OnCompleted field. It would be a little more cursed, but then I wouldn't need to use a ReferenceContainer.
-        var cell_list = new List<ICell>();
-        m_eventQueue.AddToQueue(new DrawMoveAreaEvent(m_selectedUnit, cell_list), true);
-
-        // activate cursor pathtrailing
-        m_eventQueue.AddToQueue(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), true);
-
-        // TODO make sure you cant move onto an enemy unit's tile.
-        // you can move through them, just not on them.
-        Debug.LogWarning("TODO!");
-
-        // get move destination
-        var move_path = new List<ICell>();
-        m_eventQueue.AddToQueue(
-            new CursorSelectCellEvent(
-                m_cursor, 
-                () => m_cursor.Selected != null && cell_list.Contains(m_cursor.Selected),
-                () => move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath())));
-
-        m_eventQueue.AddToQueue(new PathtraceToggleEvent(false, m_cursor.gameObject), true);
-
-        // follow unit
-        m_eventQueue.AddToQueue(new SetCameraTargetEvent(m_selectedUnit));
-
-        // do move action
-        m_eventQueue.AddToQueue(new MoveUnitEvent(m_selectedUnit, move_path, m_moveSpeed));
-
-        // clear move area
-        m_eventQueue.AddToQueue(new DumpAreaEvent());
+        // handle move
+        m_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_freeAction));
 
         // open UI for unit
         m_eventQueue.AddToQueue(new UnitInterfaceToggleEvent(m_selectedUnit, m_action));
@@ -104,24 +76,54 @@ public class HumanPlayer : APlayer
         }
     }
 
-    public override IEnumerator IESelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
+    public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
     {
-        // draw area
-        m_eventQueue.AddToQueue(new DrawAreaEvent(area));
+        var event_seq = new List<EventQueue.EventEntry>
+        {
+            // draw area
+            new(new DrawAreaEvent(area)),
 
-        // focus camera
-        m_eventQueue.AddToQueue(new SetCameraTargetEvent(m_cursor.transform));
+            // focus camera
+            new(new SetCameraTargetEvent(m_cursor.transform)),
 
-        // cursor select area
-        m_eventQueue.AddToQueue(
-            new CursorSelectCellEvent(
-                m_cursor,
-                () => m_cursor.Selected != null && predicate(m_cursor.Selected) && area.Contains(m_cursor.Selected)));
+            // cursor select area
+            new(new CursorSelectCellEvent(
+                    m_cursor,
+                    () => m_cursor.Selected != null && predicate(m_cursor.Selected) && area.Contains(m_cursor.Selected))),
 
-        m_eventQueue.AddToFront(new DumpAreaEvent());
+            new(new DumpAreaEvent())
+        };
+
+        m_eventQueue.AddSequenceToFront(event_seq);
 
         // the "valid selection" predicate handles keeping track of the reference, so we're done here.
+    }
 
-        yield break;
+    public override void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path)
+    {
+        // TODO make sure you cant move onto an enemy unit's tile.
+        // you can move through them, just not on them.
+        Debug.LogWarning("TODO!");
+
+        var cell_list = new List<ICell>();
+        var event_seq = new List<EventQueue.EventEntry>
+        {
+            // draw the move area for that unit
+            new(new DrawMoveAreaEvent(for_unit, cell_list), true),
+
+            // activate cursor pathtrailing
+            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), true),
+
+            // get move destination
+            new(new CursorSelectCellEvent(
+                    m_cursor,
+                    () => m_cursor.Selected != null && cell_list.Contains(m_cursor.Selected),
+                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath()))),
+
+            // untoggle pathtrailing
+            new(new PathtraceToggleEvent(false, m_cursor.gameObject), true)
+        };
+
+        m_eventQueue.AddSequenceToFront(event_seq);
     }
 }
