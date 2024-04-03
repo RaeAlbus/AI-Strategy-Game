@@ -73,7 +73,7 @@ public class UnitInterfaceBehaviour : MonoBehaviour
                 m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Normal;
             }
 
-            m_choiceIndex = Mathf.Clamp(m_choiceIndex - (int)vec.y, 0, m_entries.Count);
+            m_choiceIndex = Mathf.Clamp(m_choiceIndex - (int)vec.y, 0, m_entries.Count - 1);
 
             m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Bold;
             m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Bold;

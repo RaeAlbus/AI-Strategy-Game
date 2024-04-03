@@ -7,11 +7,14 @@ public class CameraBehaviour : MonoBehaviour
     [SerializeField] private float m_lerpSpeed = 0.5f;
     [SerializeField] private Vector3 m_offset;
 
+    private Vector3 m_trackedPosition;
     private Transform m_tracked;
 
     private void LateUpdate()
     {
-        transform.position = Vector3.Lerp(transform.position, m_tracked.position + m_offset, m_lerpSpeed * Time.deltaTime);
+        m_trackedPosition = m_tracked != null ? m_tracked.position : m_trackedPosition;
+
+        transform.position = Vector3.Lerp(transform.position, m_trackedPosition + m_offset, m_lerpSpeed * Time.deltaTime);
     }
 
     public Transform GetTracked() => m_tracked;

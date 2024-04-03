@@ -16,22 +16,39 @@ public class EventQueue : MonoBehaviour
         }
     }
 
-    private Queue<EventEntry> m_queue;
+    private List<EventEntry> m_queue;
     private Coroutine m_coroutine;
 
     private Stack<EventEntry> m_history;
 
     private void Awake()
     {
-        m_queue = new Queue<EventEntry>();
+        m_queue = new List<EventEntry>();
         m_history = new Stack<EventEntry>();
+    }
+
+    private EventEntry PopEvent()
+    {
+        var e = m_queue[0];
+        m_queue.RemoveAt(0);
+        return e;
+    }
+
+    private void PushToEnd(EventEntry e)
+    {
+        m_queue.Add(e);
+    }
+
+    private void PushToFront(EventEntry e)
+    {
+        m_queue.Insert(0, e);
     }
 
     private IEnumerator IEProcessEvents()
     {
         while (m_queue.Count > 0)
         {
-            var ev = m_queue.Dequeue();
+            var ev = PopEvent();
 
             m_history.Push(ev);
 
@@ -63,7 +80,15 @@ public class EventQueue : MonoBehaviour
 
     public void AddToQueue(IEvent e, bool skip_instantly = false)
     {
-        m_queue.Enqueue(new EventEntry(e, skip_instantly));
+        PushToEnd(new EventEntry(e, skip_instantly));
+
+        // funky operator that's basically just "if null do this"
+        m_coroutine ??= StartCoroutine(IEProcessEvents());
+    }
+
+    public void AddToFront(IEvent e, bool skip_instantly = false)
+    {
+        PushToFront(new EventEntry(e, skip_instantly));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());

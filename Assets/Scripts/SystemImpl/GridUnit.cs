@@ -9,9 +9,9 @@ public class GridUnit : MonoBehaviour
     {
         public int ResourcesLeft;
         public string Name;
-        public Func<IEnumerator> Behavior;
+        public AUnitAction Behavior;
 
-        public ActionEntry(int resources_left, string name, Func<IEnumerator> behavior)
+        public ActionEntry(int resources_left, string name, AUnitAction behavior)
         {
             ResourcesLeft = resources_left;
             Name = name;
@@ -46,17 +46,34 @@ public class GridUnit : MonoBehaviour
 
         transform.position = m_grid.SnapPositionToGrid(transform.position);
         m_currentCell = m_grid.GetCellFromWorldPos(transform.position);
+        m_unitActionEntries = new ActionEntry[m_unitActions.Length];
 
         int i = 0;
         foreach (AUnitAction action in m_unitActions)
         {
-            m_unitActionEntries[i] = new ActionEntry(action.GetMaxActionResources(), action.GetActionName(), action.ActionEnumeration);
+            m_unitActionEntries[i] = new ActionEntry(action.GetMaxActionResources(), action.GetActionName(), action);
+            ++i;
         }
+    }
+
+    public void Damage()
+    {
+        m_hp -= 1;
+
+        if (m_hp <= 0)
+        {
+            Destroy(gameObject);
+        } 
     }
 
     public int GetAllegiance() => m_allegiance;
     public int GetMove() => m_move;
-    public ICell GetCurrentCell() => m_currentCell;
+    public ICell GetCurrentCell()
+    {
+        m_currentCell = m_grid.GetCellFromWorldPos(transform.position);
+
+        return m_currentCell;
+    }
 
     public ActionEntry[] GetUnitActions() => m_unitActionEntries;
 }

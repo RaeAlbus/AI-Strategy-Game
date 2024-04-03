@@ -42,7 +42,7 @@ public class PathingUtils
         return neighbors;
     }
 
-    public static List<ICell> FloodCellArea(IGrid grid, int up_to, int sx, int sy)
+    public static List<ICell> FloodCellArea(IGrid grid, int up_to, int sx, int sy, bool only_passable = true)
     {
         var origin = grid.GetCellFromPos(new(sx, sy));
         var area = new List<ICell>();
@@ -67,7 +67,7 @@ public class PathingUtils
             if (table.TryGetValue(cell, out var dist) && dist >= up_to) continue;
 
             // otherwise, for every neighbor of the cell in the table...
-            foreach (ICell ncell in GetNeighbors(grid, cell, true))
+            foreach (ICell ncell in GetNeighbors(grid, cell, only_passable))
             {
                 bool has_entry = table.TryGetValue(ncell, out var ndist);
 

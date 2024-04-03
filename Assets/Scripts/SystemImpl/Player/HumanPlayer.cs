@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -45,6 +47,10 @@ public class HumanPlayer : APlayer
         // activate cursor pathtrailing
         m_eventQueue.AddToQueue(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), true);
 
+        // TODO make sure you cant move onto an enemy unit's tile.
+        // you can move through them, just not on them.
+        Debug.LogWarning("TODO!");
+
         // get move destination
         var move_path = new List<ICell>();
         m_eventQueue.AddToQueue(
@@ -61,10 +67,14 @@ public class HumanPlayer : APlayer
         // do move action
         m_eventQueue.AddToQueue(new MoveUnitEvent(m_selectedUnit, move_path, m_moveSpeed));
 
+        // clear move area
+        m_eventQueue.AddToQueue(new DumpAreaEvent());
+
         // open UI for unit
         m_eventQueue.AddToQueue(new UnitInterfaceToggleEvent(m_selectedUnit, m_action));
 
-        m_eventQueue.AddToQueue(new ProcessActionEvent(m_action));
+        // process action chosen
+        m_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_action));
 
         m_eventQueue.AddToQueue(new NextTurnEvent());
     }
@@ -73,16 +83,12 @@ public class HumanPlayer : APlayer
     {
         if (m_cursor.Selected == null) return false;
 
-        var colliders = Physics.OverlapSphere(m_cursor.Selected.GetWorldPos() + m_grid.GetCellOffset(), m_grid.GetCellScale() * 0.5f);
+        var component = GridHelpers.GetGridUnitAtCell(m_cursor.Selected);
 
-        foreach (Collider c in colliders)
+        if (component != null && component.GetAllegiance() == m_allegiance)
         {
-            if (c.gameObject.TryGetComponent<GridUnit>(out var component) && component.GetAllegiance() == m_allegiance)
-            {
-                m_selectedUnit.Value = component;
-
-                return true;
-            }
+            m_selectedUnit.Value = component;
+            return true;
         }
 
         return false;
@@ -96,5 +102,26 @@ public class HumanPlayer : APlayer
         {
             m_eventQueue.Undo();
         }
+    }
+
+    public override IEnumerator IESelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
+    {
+        // draw area
+        m_eventQueue.AddToQueue(new DrawAreaEvent(area));
+
+        // focus camera
+        m_eventQueue.AddToQueue(new SetCameraTargetEvent(m_cursor.transform));
+
+        // cursor select area
+        m_eventQueue.AddToQueue(
+            new CursorSelectCellEvent(
+                m_cursor,
+                () => m_cursor.Selected != null && predicate(m_cursor.Selected) && area.Contains(m_cursor.Selected)));
+
+        m_eventQueue.AddToFront(new DumpAreaEvent());
+
+        // the "valid selection" predicate handles keeping track of the reference, so we're done here.
+
+        yield break;
     }
 }

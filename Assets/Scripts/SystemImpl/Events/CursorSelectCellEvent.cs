@@ -13,6 +13,7 @@ public class CursorSelectCellEvent : AEvent
     {
         m_canUndo = true;
         m_cursor = cursor;
+        m_cursor.Selected = null;
 
         m_OnCompleted = on_completion;
         m_Predicate = predicate;
