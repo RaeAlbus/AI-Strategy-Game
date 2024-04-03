@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,8 +10,28 @@ public class AIPlayer : APlayer
     {
         foreach (var unit in m_alliedUnits)
         {
+            if (unit == null) continue;
 
+            p_eventQueue.AddToQueue(new SetCameraTargetEvent(unit));
+
+            var unit_actions = unit.GetUnitActions();
+
+            var valid_actions = new List<GridUnit.ActionEntry>();
+
+            for (int i = 0; i < unit_actions.Length; ++i)
+            {
+                if (unit_actions[i].Behavior.CanTakeAction(unit))
+                {
+                    valid_actions.Add(unit_actions[i]);
+                }
+            }
+
+            p_eventQueue.AddToQueue(new DelayEvent(0.75f));
+
+            p_eventQueue.AddToQueue(new ProcessActionEvent(this, unit, valid_actions[UnityEngine.Random.Range(0, valid_actions.Count)]));
         }
+
+        p_eventQueue.AddToQueue(new NextTurnEvent());
     }
 
     public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
@@ -20,11 +39,34 @@ public class AIPlayer : APlayer
         // technically a stub implementation.
         // I was of the mind that the AI would pick a location, validating it during the decision process.
         // As such, we don't really need to re-evaluate it here since we already know it's good.
+
+        // STUB (cheats, always targets the player)
+
+        var go = GameObject.FindGameObjectsWithTag("Unit");
+
+        foreach (var g in go)
+        {
+            if (g.TryGetComponent<GridUnit>(out var component) && component.GetAllegiance() != GetAllegiance())
+            {
+                m_currentlyTargetedCell = component.GetCurrentCell();
+            }
+        }
+
         predicate(m_currentlyTargetedCell);
     }
 
     public override void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path)
     {
-        throw new NotImplementedException();
+        // STUB (picks a random location)
+        var cell_pos = for_unit.GetCurrentCell().GetPos();
+
+        var cells = PathingUtils.FloodCellArea(IGrid.Instance, for_unit.GetMove(), (int)cell_pos.x, (int)cell_pos.y);
+
+        var start_cell = for_unit.GetCurrentCell();
+        var sc_pos = start_cell.GetPos();
+        var dest_pos = cells[UnityEngine.Random.Range(0, cells.Count)].GetPos();
+
+        out_move_path.Add(start_cell);
+        out_move_path.AddRange(PathingUtils.AStar(IGrid.Instance, (int)sc_pos.x, (int)sc_pos.y, (int)dest_pos.x, (int)dest_pos.y));
     }
 }

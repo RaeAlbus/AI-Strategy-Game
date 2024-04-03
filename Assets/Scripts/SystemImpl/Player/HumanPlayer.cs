@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,12 +10,11 @@ public class HumanPlayer : APlayer
     [SerializeField] private CursorBehaviour m_cursor;
     [SerializeField] private GridUnit.ActionEntry m_freeAction;
 
-    private EventQueue m_eventQueue;
-    private IGrid m_grid;
-
     // hacky, but needed. Otherwise, the reference isn't properly passed into the event.
     private ReferenceContainer<GridUnit> m_selectedUnit;
     private ReferenceContainer<GridUnit.ActionEntry> m_action;
+
+    private List<GridUnit> m_hasActedThisTurn;
 
     protected override void Awake()
     {
@@ -23,32 +23,46 @@ public class HumanPlayer : APlayer
         m_cursor.gameObject.SetActive(false);
         m_selectedUnit = new ReferenceContainer<GridUnit>();
         m_action = new ReferenceContainer<GridUnit.ActionEntry>();
-    }
 
-    private void Start()
-    {
-        m_eventQueue = GameController.Instance.EventQueue;
-        m_grid = IGrid.Instance;
+        m_hasActedThisTurn = new List<GridUnit>();
     }
 
     public override void OnTurnStart()
     {
-        // focus camera on cursor
-        m_eventQueue.AddToQueue(new SetCameraTargetEvent(m_cursor.transform));
+        m_hasActedThisTurn.Clear();
 
-        // show cursor and select a cell that has an allied unit
-        m_eventQueue.AddToQueue(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate));
+        int dead_units = 0;
+        foreach (var unit in m_alliedUnits)
+        {
+            if (unit == null)
+            {
+                ++dead_units;
+                continue;
+            }
 
-        // handle move
-        m_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_freeAction));
+            // focus camera on cursor
+            p_eventQueue.AddToQueue(new SetCameraTargetEvent(m_cursor.transform));
 
-        // open UI for unit
-        m_eventQueue.AddToQueue(new UnitInterfaceToggleEvent(m_selectedUnit, m_action));
+            // show cursor and select a cell that has an allied unit
+            p_eventQueue.AddToQueue(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate));
 
-        // process action chosen
-        m_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_action));
+            // handle move
+            p_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_freeAction));
 
-        m_eventQueue.AddToQueue(new NextTurnEvent());
+            // open UI for unit
+            p_eventQueue.AddToQueue(new UnitInterfaceToggleEvent(m_selectedUnit, m_action));
+
+            // process action chosen
+            p_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_action));
+        }
+
+        if (dead_units == m_alliedUnits.Count)
+        {
+            Debug.Log("Game Over!");
+            return;
+        }
+
+        p_eventQueue.AddToQueue(new NextTurnEvent());
     }
 
     private bool IsAllySelectedPredicate()
@@ -57,9 +71,10 @@ public class HumanPlayer : APlayer
 
         var component = GridHelpers.GetGridUnitAtCell(m_cursor.Selected);
 
-        if (component != null && component.GetAllegiance() == m_allegiance)
+        if (component != null && component.GetAllegiance() == m_allegiance && !m_hasActedThisTurn.Contains(component))
         {
             m_selectedUnit.Value = component;
+            m_hasActedThisTurn.Add(component); // TODO this is not correct. What happens when they undo?
             return true;
         }
 
@@ -72,7 +87,7 @@ public class HumanPlayer : APlayer
     {
         if (context.performed)
         {
-            m_eventQueue.Undo();
+            p_eventQueue.Undo();
         }
     }
 
@@ -94,7 +109,7 @@ public class HumanPlayer : APlayer
             new(new DumpAreaEvent())
         };
 
-        m_eventQueue.AddSequenceToFront(event_seq);
+        p_eventQueue.AddSequenceToFront(event_seq);
 
         // the "valid selection" predicate handles keeping track of the reference, so we're done here.
     }
@@ -124,6 +139,6 @@ public class HumanPlayer : APlayer
             new(new PathtraceToggleEvent(false, m_cursor.gameObject), true)
         };
 
-        m_eventQueue.AddSequenceToFront(event_seq);
+        p_eventQueue.AddSequenceToFront(event_seq);
     }
 }

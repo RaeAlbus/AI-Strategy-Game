@@ -4,7 +4,7 @@ using UnityEngine;
 public class GridUnit : MonoBehaviour
 {
     [Serializable]
-    public struct ActionEntry
+    public class ActionEntry
     {
         public int ResourcesLeft;
         public string Name;
@@ -18,15 +18,19 @@ public class GridUnit : MonoBehaviour
         }
 
         public bool IsValid() => ResourcesLeft >= 0;
+
+        public static implicit operator ActionEntry(AUnitAction a) => new(a.GetMaxActionResources(), a.GetActionName(), a);
     }
 
     [SerializeField] private int m_maxHP = 1; // max hp
     [SerializeField] private int m_hp; // current hp
     [Space(10)]
     [SerializeField] private int m_move = 6;
+    /*
     [Space(10)]
     [SerializeField] private int m_maxActionCount = 1; // max actions
     [SerializeField] private int m_actionCount; // current actions
+    */
     [Space(10)]
     [SerializeField] private int m_allegiance;
     [Space(10)]
@@ -39,7 +43,7 @@ public class GridUnit : MonoBehaviour
     private void Start()
     {
         m_hp = m_maxHP;
-        m_actionCount = m_maxActionCount;
+        // m_actionCount = m_maxActionCount;
 
         m_grid = IGrid.Instance;
 
@@ -65,6 +69,7 @@ public class GridUnit : MonoBehaviour
         } 
     }
 
+    /*
     public void DecrementActions()
     {
         --m_actionCount;
@@ -74,6 +79,7 @@ public class GridUnit : MonoBehaviour
     {
         return m_actionCount > 0;
     }
+    */
 
     public int GetAllegiance() => m_allegiance;
     public int GetMove() => m_move;

@@ -50,7 +50,7 @@ public class UnitInterfaceBehaviour : MonoBehaviour
             GameObject a_name = GameObject.Instantiate(m_prefab, m_actionTarget);
             a_name.name = "Action: " + action.Name;
             GameObject a_resource = GameObject.Instantiate(m_prefab, m_resourceTarget);
-            a_resource.name = "Resources for Action: " + action.Name;
+            a_resource.name = "Resources for Action: " + action.ResourcesLeft;
 
             var entry = (name: action.Name, action_name: a_name.GetComponent<TextMeshProUGUI>(), resource_name: a_resource.GetComponent<TextMeshProUGUI>());
 

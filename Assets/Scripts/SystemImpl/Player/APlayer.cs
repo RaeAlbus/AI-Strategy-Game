@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,6 +9,7 @@ public abstract class APlayer : MonoBehaviour, IPlayer
     [SerializeField] protected int m_allegiance;
 
     protected List<GridUnit> m_alliedUnits;
+    protected EventQueue p_eventQueue;
 
     protected virtual void Awake()
     {
@@ -24,6 +24,10 @@ public abstract class APlayer : MonoBehaviour, IPlayer
                 m_alliedUnits.Add(component);
             }
         }
+    }
+    protected virtual void Start()
+    {
+        p_eventQueue = GameController.Instance.EventQueue;
     }
 
     public int GetAllegiance() => m_allegiance;
