@@ -7,8 +7,6 @@ public interface IGrid
 {
     public ICell GetCellFromWorldPos(Vector3 pos);
     public ICell GetCellFromPos(Vector2 pos);
-
-    
 }
 
 public class Grid : IGrid
@@ -20,7 +18,7 @@ public class Grid : IGrid
     private float scale;
     private Vector3 offset;
 
-    public Grid(int xDim, int yDim,float scale,Vector3 offset,TerrainMeshGeneration mesh)
+    public Grid(int xDim, int yDim, float scale, Vector3 offset, TerrainMeshGeneration mesh)
     {
         for(int x = 0; x < xDim; x++)
         {
