@@ -64,7 +64,6 @@ public class TerrainMeshGeneration : MonoBehaviour
     {
         CustomGenerate(offset,width, depth, step);
     }
-<<<<<<< Updated upstream
     /// <summary>
     /// Generates a custom surface with width # of vertices.
     /// </summary>
@@ -76,13 +75,6 @@ public class TerrainMeshGeneration : MonoBehaviour
     {
         CheckAddRequirements();
         
-=======
-
-    public void CustomGenerate(Vector3 offset,int width=1,int depth=1,float step=1)
-    {
-        CheckAddRequirements();
-
->>>>>>> Stashed changes
         if (autoSetOffset)
         {
             offset = new Vector3(-width / 2.0f, 0, -depth / 2.0f);
