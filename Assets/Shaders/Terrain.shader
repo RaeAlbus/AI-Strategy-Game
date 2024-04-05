@@ -1,11 +1,14 @@
-Shader "Custom/Terrain"
+Shader "Custom/TerrainWithHeightColoring"
 {
     Properties
     {
-        _Color ("Color", Color) = (1,1,1,1)
+        _LowColor ("Low Color", Color) = (0,0,1,1)
+        _HighColor ("High Color", Color) = (1,0,0,1)
         _MainTex ("Albedo (RGB)", 2D) = "white" {}
         _Glossiness ("Smoothness", Range(0,1)) = 0.5
         _Metallic ("Metallic", Range(0,1)) = 0.0
+        _MinHeight ("Minimum Height", Float) = 0.0
+        _MaxHeight ("Maximum Height", Float) = 1.0
     }
     SubShader
     {
@@ -24,23 +27,26 @@ Shader "Custom/Terrain"
         struct Input
         {
             float2 uv_MainTex;
+            float height; // Assuming height is passed in somehow
         };
 
         half _Glossiness;
         half _Metallic;
-        fixed4 _Color;
-
-        // Add instancing support for this shader. You need to check 'Enable Instancing' on materials that use the shader.
-        // See https://docs.unity3d.com/Manual/GPUInstancing.html for more information about instancing.
-        // #pragma instancing_options assumeuniformscaling
-        UNITY_INSTANCING_BUFFER_START(Props)
-            // put more per-instance properties here
-        UNITY_INSTANCING_BUFFER_END(Props)
+        fixed4 _LowColor;
+        fixed4 _HighColor;
+        float _MinHeight;
+        float _MaxHeight;
 
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
-            // Albedo comes from a texture tinted by color
-            fixed4 c = tex2D (_MainTex, IN.uv_MainTex) * _Color;
+            // Calculate the mix factor based on the height
+            float mixFactor = clamp((IN.height - _MinHeight) / (_MaxHeight - _MinHeight), 0.0, 1.0);
+
+            // Mix the low and high colors based on the height
+            fixed4 mixedColor = lerp(_LowColor, _HighColor, mixFactor);
+
+            // Albedo comes from a texture tinted by the mixed color
+            fixed4 c = tex2D (_MainTex, IN.uv_MainTex) * mixedColor;
             o.Albedo = c.rgb;
             // Metallic and smoothness come from slider variables
             o.Metallic = _Metallic;
