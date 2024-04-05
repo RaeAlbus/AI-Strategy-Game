@@ -198,7 +198,7 @@ public class TerrainMeshGeneration : MonoBehaviour
 
         }
         meshFilter.sharedMesh.vertices = vertices;
-        RecalculateNormals();
+        //RecalculateNormals();
     }
 
     private void RecalculateNormals()
