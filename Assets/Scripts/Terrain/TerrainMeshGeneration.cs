@@ -7,6 +7,7 @@ public class TerrainMeshGeneration : MonoBehaviour
 {
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
+
     [SerializeField]
     private int width = 1;
     [SerializeField]
@@ -15,6 +16,8 @@ public class TerrainMeshGeneration : MonoBehaviour
     private float step = 1;
     [SerializeField]
     private Vector3 offset;
+    [SerializeField]
+    private float scale = 1f;
 
     private Vector3[] vertices;
     private int[] triangles;
@@ -25,11 +28,12 @@ public class TerrainMeshGeneration : MonoBehaviour
     [SerializeField]
     private bool autoSetOffset = true;
 
+    public Material noiseMaterial;
+
     // Start is called before the first frame update
     void Start()
     {
-        
-        
+
     }
 
     // Update is called once per frame
@@ -40,23 +44,27 @@ public class TerrainMeshGeneration : MonoBehaviour
 
     private void CheckAddRequirements()
     {
-        meshFilter = gameObject.GetComponent<MeshFilter>();
         if (meshFilter == null)
         {
             meshFilter = this.gameObject.AddComponent<MeshFilter>();
         }
-        meshRenderer = gameObject.GetComponent<MeshRenderer>();
+        meshFilter = gameObject.GetComponent<MeshFilter>();
+
         if(meshRenderer == null)
         {
             meshRenderer = this.gameObject.AddComponent<MeshRenderer>();
-        }
+        } 
+        meshRenderer = gameObject.GetComponent<MeshRenderer>();
+
         heightMapping = new Dictionary<Vector2, float>();
         positionIndexMapping = new Dictionary<Vector2, int>();
     }
+    
     public void Generate()
     {
         CustomGenerate(offset,width, depth, step);
     }
+<<<<<<< Updated upstream
     /// <summary>
     /// Generates a custom surface with width # of vertices.
     /// </summary>
@@ -68,6 +76,13 @@ public class TerrainMeshGeneration : MonoBehaviour
     {
         CheckAddRequirements();
         
+=======
+
+    public void CustomGenerate(Vector3 offset,int width=1,int depth=1,float step=1)
+    {
+        CheckAddRequirements();
+
+>>>>>>> Stashed changes
         if (autoSetOffset)
         {
             offset = new Vector3(-width / 2.0f, 0, -depth / 2.0f);
@@ -79,12 +94,13 @@ public class TerrainMeshGeneration : MonoBehaviour
         vertices = new Vector3[(width + 1) * (depth + 1)];
         normals = new Vector3[vertices.Length];
         uvs = new Vector2[vertices.Length];
-        for (int z =0; z < depth+1; z++)
+        for (int z = 0; z < depth + 1; z++)
         {
-            for(int x =0; x < width+1; x++)
+            for(int x = 0; x < width + 1; x++)
             {
                 // Set vertices
                 vertices[index] = new Vector3(x*step,0,z*step)+offset;
+
                 // Append position as keys for quick lookup.
                 heightMapping[new Vector2(vertices[index].x, vertices[index].z)] = 0;
                 positionIndexMapping[new Vector2(vertices[index].x, vertices[index].z)] = index;
@@ -122,10 +138,14 @@ public class TerrainMeshGeneration : MonoBehaviour
         mesh.triangles = triangles;
         mesh.normals = normals;
         mesh.uv = uvs;
+        meshRenderer.material = noiseMaterial;
         meshFilter.mesh = mesh;
-        
+
+        Dictionary<Vector2, float> heights = NoiseMap.GenerateNoise(width, depth, positionIndexMapping, scale);
+        SetHeights(heights);
+
     }
-    
+
     /// <summary>
     /// Get the projected height of a position on this mesh. Default is 0 if no x,z position is found.
     /// </summary>
@@ -185,7 +205,7 @@ public class TerrainMeshGeneration : MonoBehaviour
             vertices[index] = new Vector3(pair.Key.x, height, pair.Key.y);
 
         }
-        meshFilter.mesh.vertices = vertices;
+        meshFilter.sharedMesh.vertices = vertices;
         RecalculateNormals();
     }
 
@@ -221,7 +241,7 @@ public class TerrainMeshGeneration : MonoBehaviour
         }
 
         // After calculating all normals, update the mesh
-        meshFilter.mesh.normals = normals;
+        meshFilter.sharedMesh .normals = normals;
     }
 
 }
