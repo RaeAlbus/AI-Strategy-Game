@@ -19,6 +19,8 @@ public class TerrainMeshGeneration : MonoBehaviour
     [SerializeField]
     private float scale = 1f;
 
+    public Vector2 shape { get { return new Vector2(width, depth); } }
+
     private Vector3[] vertices;
     private int[] triangles;
     private Vector3[] normals;
@@ -33,7 +35,7 @@ public class TerrainMeshGeneration : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-
+        heightMapping = new Dictionary<Vector2, float>();
     }
 
     // Update is called once per frame
@@ -162,8 +164,16 @@ public class TerrainMeshGeneration : MonoBehaviour
                 closest = pair.Key;
             }
         }
-
-        return heightMapping[closest];
+        if(minDist == Mathf.Infinity)
+        {
+            return 0;
+        }
+        else
+        {
+            print(minDist);
+            return heightMapping[closest];
+        }
+        
     }
 
     public Vector2 GetClosestPosition(Vector3 position)
