@@ -18,6 +18,19 @@ public class TerrainMeshGeneration : MonoBehaviour
     private Vector3 offset;
     [SerializeField]
     private float scale = 1f;
+    [SerializeField]
+    private int seed = 1;
+    [SerializeField]
+    private int octaves = 1;
+    [SerializeField]
+    [Range(0,1)]
+    private float persistance = 1f;
+    [SerializeField]
+    private float lacunarity = 1f;
+    [SerializeField]
+    private float heightScale = 1f;
+    [SerializeField]
+    private TerrainType[] regions;
 
     private Vector3[] vertices;
     private int[] triangles;
@@ -25,22 +38,11 @@ public class TerrainMeshGeneration : MonoBehaviour
     private Vector2[] uvs;
     private Dictionary<Vector2, float> heightMapping;
     private Dictionary<Vector2, int> positionIndexMapping;
+    private Dictionary<Vector2, int> pixelPositionIndexMapping;
     [SerializeField]
     private bool autoSetOffset = true;
 
     public Material noiseMaterial;
-
-    // Start is called before the first frame update
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 
     private void CheckAddRequirements()
     {
@@ -58,6 +60,7 @@ public class TerrainMeshGeneration : MonoBehaviour
 
         heightMapping = new Dictionary<Vector2, float>();
         positionIndexMapping = new Dictionary<Vector2, int>();
+        pixelPositionIndexMapping = new Dictionary<Vector2, int>();
     }
     
     public void Generate()
@@ -102,6 +105,23 @@ public class TerrainMeshGeneration : MonoBehaviour
                 index++;
             }
         }
+
+        Vector3[] vertices2 = new Vector3[(width + 1) * (depth + 1)];
+        index = 0;
+        for (int z = 0; z < depth; z++)
+        {
+            for(int x = 0; x < width; x++)
+            {
+                // Set vertices
+                vertices2[index] = new Vector3(x*step,0,z*step)+offset;
+
+                // Append position as keys for quick lookup.
+                pixelPositionIndexMapping[new Vector2(vertices2[index].x, vertices2[index].z)] = index;
+
+                index++;
+            }
+        }
+
         //Define the triangles of this mesh
         triangles = new int[width*depth*6];
  
@@ -133,8 +153,12 @@ public class TerrainMeshGeneration : MonoBehaviour
         meshRenderer.material = noiseMaterial;
         meshFilter.mesh = mesh;
 
-        Dictionary<Vector2, float> heights = NoiseMap.GenerateNoise(width, depth, positionIndexMapping, scale);
+        Dictionary<Vector2, float> heights = NoiseMap.GenerateNoise(width, depth, pixelPositionIndexMapping, scale, seed, octaves, persistance, lacunarity);
         SetHeights(heights);
+
+        Texture2D texture = TerrainTextureGenerator.GenerateTexture(heights, pixelPositionIndexMapping, regions, width, depth);
+        meshRenderer.sharedMaterial.mainTexture = texture;
+        meshRenderer.transform.localScale = new Vector3 (texture.width, 1, texture.height);
 
     }
 
@@ -194,11 +218,13 @@ public class TerrainMeshGeneration : MonoBehaviour
             int index = positionIndexMapping[pair.Key];
             float height = pair.Value;
             heightMapping[pair.Key] = height;
-            vertices[index] = new Vector3(pair.Key.x, height, pair.Key.y);
-
+            vertices[index] = new Vector3(pair.Key.x, height * heightScale, pair.Key.y);
+          //  Debug.Log(height);
         }
         meshFilter.sharedMesh.vertices = vertices;
         RecalculateNormals();
+
+        Debug.Log("Heights set");
     }
 
     private void RecalculateNormals()
@@ -235,5 +261,14 @@ public class TerrainMeshGeneration : MonoBehaviour
         // After calculating all normals, update the mesh
         meshFilter.sharedMesh .normals = normals;
     }
+
+}
+
+[System.Serializable]
+public struct TerrainType {
+
+	public string name;
+	public float height;
+	public Color color;
 
 }
