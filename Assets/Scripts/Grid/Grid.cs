@@ -20,6 +20,8 @@ public class Grid : IGrid
 
     public Grid(int xDim, int yDim, float scale, Vector3 offset, TerrainMeshGeneration mesh)
     {
+        cellPosMap = new Dictionary<Vector2, ICell>();
+        cells = new List<ICell> ();
         for(int x = 0; x < xDim; x++)
         {
             for (int y = 0; y < yDim; y++) {
@@ -35,12 +37,21 @@ public class Grid : IGrid
         this.offset = offset;
     }
 
-
+    /// <summary>
+    /// Get the cell from a Vector2 cell position on the grid.
+    /// </summary>
+    /// <param name="pos"></param>
+    /// <returns></returns>
     public ICell GetCellFromPos(Vector2 pos)
     {
         return cellPosMap[pos];
     }
 
+    /// <summary>
+    /// Get the cell position from a world position.
+    /// </summary>
+    /// <param name="pos"></param>
+    /// <returns></returns>
     public ICell GetCellFromWorldPos(Vector3 pos)
     {
         ICell closest = cells[0];
@@ -58,5 +69,9 @@ public class Grid : IGrid
         return closest;
     }
 
+    public bool OnGrid(Vector2 pos)
+    {
+        return this.cellPosMap.ContainsKey(pos);
+    }
 
 }
