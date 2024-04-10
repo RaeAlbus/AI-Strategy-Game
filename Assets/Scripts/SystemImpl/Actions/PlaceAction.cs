@@ -6,16 +6,18 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "UnitAction", menuName = "ScriptableObjects/Place", order = 1)]
 public class PlaceAction : AMovePreviewUnitAction
 {
+    [SerializeField] private GameObject m_toInstantiate;
+
     public override IEnumerator ActionEnumeration()
     {
         var cell_area = m_cellCache;
 
-        var useable_ref = new ReferenceContainer<AUsable>();
+        var target_ref = new ReferenceContainer<ICell>();
 
         var event_list = new List<EventQueue.EventEntry>
         {
             // transfer camera to target
-            new(new SetCameraTargetEvent(useable_ref.Value.GetCell().GetWorldPos())),
+            new(new SetCameraTargetEvent(target_ref.Value.GetWorldPos())),
             
             // play interact animation
             // TODO add to queue 
@@ -24,7 +26,7 @@ public class PlaceAction : AMovePreviewUnitAction
             new(new DelayEvent(0.75f)),
 
             // interact with cell
-            // new(new InteractEvent((AUsable)useable_ref)),
+            new(new PlaceObjectEvent(m_toInstantiate, target_ref)),
 
             new(new DelayEvent(1f), true),
 
@@ -39,11 +41,11 @@ public class PlaceAction : AMovePreviewUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area,
             (ICell target) =>
             {
-                var component = GridHelpers.GetComponentAtCell<AUsable>(target);
+                var component = GridHelpers.GetComponentAtCell<MonoBehaviour>(target);
 
-                if (component != null)
+                if (component == null)
                 {
-                    useable_ref.Value = component;
+                    target_ref.Value = target;
                     return true;
                 }
 

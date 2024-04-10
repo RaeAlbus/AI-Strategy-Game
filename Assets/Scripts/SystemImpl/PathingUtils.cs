@@ -2,6 +2,7 @@ using Priority_Queue;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class PathingUtils
 {
@@ -95,7 +96,7 @@ public class PathingUtils
     /// <param name="dx"></param>
     /// <param name="dy"></param>
     /// <returns></returns>
-    public static ICell[] AStar(IGrid grid, int sx, int sy, int dx, int dy)
+    public static ICell[] AStar(IGrid grid, int sx, int sy, int dx, int dy, List<ICell> bound_area = null)
     {
         var frontier = new SimplePriorityQueue<ICell, float>();
 
@@ -114,6 +115,9 @@ public class PathingUtils
             ICell current = frontier.Dequeue();
 
             if (current == dest_cell) break;
+
+            // if we have a restriction what cells we can pick and this cell is not in it, skip.
+            if (bound_area != null && !bound_area.Contains(current)) continue;
 
             foreach (ICell ncell in PathingUtils.GetNeighbors(grid, current, true))
             {
