@@ -5,8 +5,15 @@ using UnityEngine;
 
 public interface IGrid
 {
+    public static IGrid Instance;
+
+    public Vector3 SnapPositionToGrid(Vector3 position);
     public ICell GetCellFromWorldPos(Vector3 pos);
     public ICell GetCellFromPos(Vector2 pos);
+    public (int x, int y) GetGridSize();
+    public float GetCellScale();
+    public Vector3 GetCellOffset();
+    
 }
 
 public class Grid : IGrid
@@ -69,9 +76,28 @@ public class Grid : IGrid
         return closest;
     }
 
+    public (int x, int y) GetGridSize()
+    {
+        return (0, 0);  // STUB
+    }
     public bool OnGrid(Vector2 pos)
     {
         return this.cellPosMap.ContainsKey(pos);
+    }
+
+    public float GetCellScale()
+    {
+        return scale;
+    }
+
+    public Vector3 SnapPositionToGrid(Vector3 position)
+    {
+        return position; // STUB
+    }
+
+    public Vector3 GetCellOffset()
+    {
+        return Vector3.zero; // STUB
     }
 
 }
