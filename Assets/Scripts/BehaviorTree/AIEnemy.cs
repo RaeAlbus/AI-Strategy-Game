@@ -15,6 +15,8 @@ public class AIEnemy : MonoBehaviour
 
     bool playerInView;
 
+    IEnemyGoal EnemyGoal;
+
     [SerializeField]
     private BehaviorTree _tree;
 
@@ -33,8 +35,14 @@ public class AIEnemy : MonoBehaviour
                 .End()
                 .Do("AI Goal", () =>
                 {
-                    RunGoal();
-                    return TaskStatus.Success;
+                    if(EnemyGoal.GoalTask())
+                    {
+                        return TaskStatus.Success;
+                    }
+                    else
+                    {
+                        return TaskStatus.Failure;
+                    }
                 })
                 .End()
                 .Build();
@@ -54,5 +62,10 @@ public class AIEnemy : MonoBehaviour
     private void RunGoal()
     {
         return;
+    }
+
+    private void Update()
+    {
+        _tree.Tick();
     }
 }

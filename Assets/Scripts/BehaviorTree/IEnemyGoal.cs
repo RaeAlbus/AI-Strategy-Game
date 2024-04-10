@@ -4,15 +4,7 @@ using UnityEngine;
 
 public interface IEnemyGoal
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+    bool GoalTask();
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    //Add any other things that may need to be implemented
 }
