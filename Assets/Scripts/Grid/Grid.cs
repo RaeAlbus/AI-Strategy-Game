@@ -5,9 +5,14 @@ using UnityEngine;
 
 public interface IGrid
 {
+    public static IGrid Instance;
+
+    public Vector3 SnapPositionToGrid(Vector3 position);
     public ICell GetCellFromWorldPos(Vector3 pos);
     public ICell GetCellFromPos(Vector2 pos);
-
+    public (int x, int y) GetGridSize();
+    public float GetCellScale();
+    public Vector3 GetCellOffset();
     
 }
 
@@ -20,8 +25,10 @@ public class Grid : IGrid
     private float scale;
     private Vector3 offset;
 
-    public Grid(int xDim, int yDim,float scale,Vector3 offset,TerrainMeshGeneration mesh)
+    public Grid(int xDim, int yDim, float scale, Vector3 offset, TerrainMeshGeneration mesh)
     {
+        cellPosMap = new Dictionary<Vector2, ICell>();
+        cells = new List<ICell> ();
         for(int x = 0; x < xDim; x++)
         {
             for (int y = 0; y < yDim; y++) {
@@ -37,12 +44,21 @@ public class Grid : IGrid
         this.offset = offset;
     }
 
-
+    /// <summary>
+    /// Get the cell from a Vector2 cell position on the grid.
+    /// </summary>
+    /// <param name="pos"></param>
+    /// <returns></returns>
     public ICell GetCellFromPos(Vector2 pos)
     {
         return cellPosMap[pos];
     }
 
+    /// <summary>
+    /// Get the cell position from a world position.
+    /// </summary>
+    /// <param name="pos"></param>
+    /// <returns></returns>
     public ICell GetCellFromWorldPos(Vector3 pos)
     {
         ICell closest = cells[0];
@@ -60,5 +76,28 @@ public class Grid : IGrid
         return closest;
     }
 
+    public (int x, int y) GetGridSize()
+    {
+        return (0, 0);  // STUB
+    }
+    public bool OnGrid(Vector2 pos)
+    {
+        return this.cellPosMap.ContainsKey(pos);
+    }
+
+    public float GetCellScale()
+    {
+        return scale;
+    }
+
+    public Vector3 SnapPositionToGrid(Vector3 position)
+    {
+        return position; // STUB
+    }
+
+    public Vector3 GetCellOffset()
+    {
+        return Vector3.zero; // STUB
+    }
 
 }
