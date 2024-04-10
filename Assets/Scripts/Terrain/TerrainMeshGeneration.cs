@@ -164,7 +164,7 @@ public class TerrainMeshGeneration : MonoBehaviour
         mesh.triangles = triangles;
         mesh.normals = normals;
         mesh.uv = uvs;
-        meshRenderer.material = noiseMaterial;
+        //meshRenderer.material = noiseMaterial;
         meshFilter.mesh = mesh;
 
         Dictionary<Vector2, float> heights = NoiseMap.GenerateNoise(width, depth, pixelPositionIndexMapping, scale, seed, octaves, persistance, lacunarity);
