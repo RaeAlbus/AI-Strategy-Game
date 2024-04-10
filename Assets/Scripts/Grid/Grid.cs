@@ -42,6 +42,8 @@ public class Grid : IGrid
         }
         this.scale = scale;
         this.offset = offset;
+        this.xDim = xDim;
+        this.yDim = yDim;
     }
 
     /// <summary>
@@ -78,7 +80,7 @@ public class Grid : IGrid
 
     public (int x, int y) GetGridSize()
     {
-        return (0, 0);  // STUB
+        return (xDim, yDim);  // STUB
     }
     public bool OnGrid(Vector2 pos)
     {
