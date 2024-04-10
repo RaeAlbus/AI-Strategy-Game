@@ -26,6 +26,14 @@ public class SetCameraTargetEvent : AEvent
         m_unitContainer = unit_target;
     }
 
+    public SetCameraTargetEvent(Vector3 world_pos) : this((Transform)null)
+    {
+        var g = new GameObject("Camera Hook");
+        g.transform.position = world_pos;
+
+        m_target = g.transform;
+    }
+
     public override IEnumerator Do()
     {
         m_prior = cameraBehaviour.GetTracked();

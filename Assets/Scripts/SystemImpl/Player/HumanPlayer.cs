@@ -69,7 +69,7 @@ public class HumanPlayer : APlayer
     {
         if (m_cursor.Selected == null) return false;
 
-        var component = GridHelpers.GetGridUnitAtCell(m_cursor.Selected);
+        var component = GridHelpers.GetComponentAtCell<GridUnit>(m_cursor.Selected);
 
         if (component != null && component.GetAllegiance() == m_allegiance && !m_hasActedThisTurn.Contains(component))
         {
@@ -116,10 +116,6 @@ public class HumanPlayer : APlayer
 
     public override void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path)
     {
-        // TODO make sure you cant move onto an enemy unit's tile.
-        // you can move through them, just not on them.
-        Debug.LogWarning("TODO!");
-
         var cell_list = new List<ICell>();
         var event_seq = new List<EventQueue.EventEntry>
         {
@@ -132,7 +128,7 @@ public class HumanPlayer : APlayer
             // get move destination
             new(new CursorSelectCellEvent(
                     m_cursor,
-                    () => m_cursor.Selected != null && cell_list.Contains(m_cursor.Selected),
+                    () => m_cursor.Selected != null && cell_list.Contains(m_cursor.Selected) && GridHelpers.GetComponentAtCell<GridUnit>(m_cursor.Selected) == null,
                     () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath()))),
 
             // untoggle pathtrailing

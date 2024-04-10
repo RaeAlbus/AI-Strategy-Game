@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class GridHelpers : MonoBehaviour
 {
-    public static GridUnit GetGridUnitAtCell(ICell cell)
+    public static T GetComponentAtCell<T>(ICell cell) where T : MonoBehaviour
     {
         var grid = IGrid.Instance;
 
@@ -10,7 +10,7 @@ public class GridHelpers : MonoBehaviour
 
         foreach (Collider c in colliders)
         {
-            if (c.gameObject.TryGetComponent<GridUnit>(out var component))
+            if (c.gameObject.TryGetComponent<T>(out var component))
             {
                 return component;
             }

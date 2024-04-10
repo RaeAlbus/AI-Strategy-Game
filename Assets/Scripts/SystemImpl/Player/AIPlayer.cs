@@ -64,7 +64,14 @@ public class AIPlayer : APlayer
 
         var start_cell = for_unit.GetCurrentCell();
         var sc_pos = start_cell.GetPos();
-        var dest_pos = cells[UnityEngine.Random.Range(0, cells.Count)].GetPos();
+
+        ICell dest_cell;
+        do
+        {
+            dest_cell = cells[UnityEngine.Random.Range(0, cells.Count)];
+        } while (dest_cell != null && GridHelpers.GetComponentAtCell<GridUnit>(dest_cell));
+
+        var dest_pos = dest_cell.GetPos();
 
         out_move_path.Add(start_cell);
         out_move_path.AddRange(PathingUtils.AStar(IGrid.Instance, (int)sc_pos.x, (int)sc_pos.y, (int)dest_pos.x, (int)dest_pos.y));

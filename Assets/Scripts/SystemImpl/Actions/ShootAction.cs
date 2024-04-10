@@ -4,22 +4,16 @@ using System.Linq;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "UnitAction", menuName = "ScriptableObjects/Shoot", order = 1)]
-public class ShootAction : AUnitAction
+public class ShootAction : AMovePreviewUnitAction
 {
-    [SerializeField] private int m_shootRange = 7;
-
-    private int m_unitID;
-    private ICell m_unitPositionCache;
-    private List<ICell> m_cellCache;
-
     // this doesnt gain anything from being an enumeration, really
     // it'll just add events to the queue, really, nothing special.
     public override IEnumerator ActionEnumeration()
     {
         var event_queue = GameController.Instance.EventQueue;
 
-        var start_pos = p_associatedUnit.GetCurrentCell().GetPos();
-        var cell_area = PathingUtils.FloodCellArea(IGrid.Instance, m_shootRange, (int)start_pos.x, (int)start_pos.y, false);
+        var start_pos = m_unitPositionCache;
+        var cell_area = m_cellCache;
 
         var target_ref = new ReferenceContainer<GridUnit>();
 
@@ -56,7 +50,7 @@ public class ShootAction : AUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area,
             (ICell target) =>
             {
-                var component = GridHelpers.GetGridUnitAtCell(target);
+                var component = GridHelpers.GetComponentAtCell<GridUnit>(target);
 
                 if (component != null && component.GetAllegiance() != p_associatedUnit.GetAllegiance())
                 {
@@ -70,42 +64,9 @@ public class ShootAction : AUnitAction
         yield break;
     }
 
-    public override void TogglePreviewForUnit(GridUnit for_unit, bool preview_state)
+    protected override bool CanTakeActionPredicate(GridUnit prospective)
     {
-        AssignValuesToCache(for_unit);
-
-        IEvent e;
-
-        if (preview_state)
-        {
-            e = new DrawAreaEvent(m_cellCache);
-        }
-        else
-        {
-            e = new DumpAreaEvent();
-        }
-
-        GameController.Instance.EventQueue.DoInstantly(e);
-    }
-
-    public override bool CanTakeAction(GridUnit prospective_unit)
-    {
-        AssignValuesToCache(prospective_unit);
-
-        return m_cellCache.Any((ICell cell) => ExistsAndNotAllied(prospective_unit, GridHelpers.GetGridUnitAtCell(cell)));
-    }
-
-    // fills in the cache values if they need to be updated
-    private void AssignValuesToCache(GridUnit prospective_unit)
-    {
-        if (m_unitID != prospective_unit.gameObject.GetInstanceID() || m_cellCache == null || prospective_unit.GetCurrentCell() != m_unitPositionCache)
-        {
-            m_unitID = prospective_unit.gameObject.GetInstanceID();
-            m_unitPositionCache = prospective_unit.GetCurrentCell();
-
-            var start_pos = m_unitPositionCache.GetPos();
-            m_cellCache = PathingUtils.FloodCellArea(IGrid.Instance, m_shootRange, (int)start_pos.x, (int)start_pos.y, false);
-        }
+        return m_cellCache.Any((ICell cell) => ExistsAndNotAllied(prospective, GridHelpers.GetComponentAtCell<GridUnit>(cell)));
     }
 
     private bool ExistsAndNotAllied(GridUnit prospective_unit, GridUnit compared)
