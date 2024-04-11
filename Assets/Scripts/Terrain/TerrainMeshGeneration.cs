@@ -7,15 +7,21 @@ public class TerrainMeshGeneration : MonoBehaviour
 {
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
+    private MeshCollider meshCollider;
 
+    [Tooltip("Terrain Values")]
     [SerializeField]
     private int width = 1;
+    public int Width { get { return width; } }
     [SerializeField]
     private int depth = 1;
+    public int Depth { get { return depth; } } 
     [SerializeField]
     private float step = 1;
+    public float Step { get { return step; } }  
     [SerializeField]
     private Vector3 offset;
+    public Vector3 Offset { get { return offset; } }
     [SerializeField]
     private float scale = 1f;
     [SerializeField]
@@ -30,6 +36,8 @@ public class TerrainMeshGeneration : MonoBehaviour
     [SerializeField]
     private float heightScale = 1f;
     [SerializeField]
+    private AnimationCurve heightCurve;
+    [SerializeField]
     private TerrainType[] regions;
 
     public Vector2 shape { get { return new Vector2(width, depth); } }
@@ -37,6 +45,7 @@ public class TerrainMeshGeneration : MonoBehaviour
     private Vector3[] vertices;
     private int[] triangles;
     private Vector3[] normals;
+    public Vector3[] Normals {  get { return normals; } }
     private Vector2[] uvs;
     private Dictionary<Vector2, float> heightMapping;
     private Dictionary<Vector2, int> positionIndexMapping;
@@ -50,6 +59,7 @@ public class TerrainMeshGeneration : MonoBehaviour
     void Start()
     {
         heightMapping = new Dictionary<Vector2, float>();
+        Generate();
     }
 
     // Update is called once per frame
@@ -80,7 +90,18 @@ public class TerrainMeshGeneration : MonoBehaviour
     public void Generate()
     {
         CustomGenerate(offset,width, depth, step);
+        AddMeshCollider();
     }
+
+    private void AddMeshCollider()
+    {
+        if (meshCollider == null)
+        {
+            meshCollider = gameObject.AddComponent<MeshCollider>();
+        }
+        meshCollider.sharedMesh = meshFilter.sharedMesh;
+    }
+
     /// <summary>
     /// Generates a custom surface with width # of vertices.
     /// </summary>
@@ -94,7 +115,7 @@ public class TerrainMeshGeneration : MonoBehaviour
         
         if (autoSetOffset)
         {
-            offset = new Vector3(-width / 2.0f, 0, -depth / 2.0f);
+            offset = new Vector3((-width / 2.0f)*step, 0, (-depth / 2.0f)*step);
         }
 
         int index = 0;
@@ -164,16 +185,17 @@ public class TerrainMeshGeneration : MonoBehaviour
         mesh.triangles = triangles;
         mesh.normals = normals;
         mesh.uv = uvs;
-        meshRenderer.material = noiseMaterial;
+        //meshRenderer.material = noiseMaterial;
         meshFilter.mesh = mesh;
 
         Dictionary<Vector2, float> heights = NoiseMap.GenerateNoise(width, depth, pixelPositionIndexMapping, scale, seed, octaves, persistance, lacunarity);
         SetHeights(heights);
 
-        Texture2D texture = TerrainTextureGenerator.GenerateTexture(heights, pixelPositionIndexMapping, regions, width, depth);
+        meshRenderer.gameObject.GetComponent<MeshCollider>().sharedMesh = mesh;
+        //Texture2D texture = TerrainTextureGenerator.GenerateTexture(heights, pixelPositionIndexMapping, regions, width, depth);
         //meshRenderer.sharedMaterial.mainTexture = texture;
         //meshRenderer.sharedMaterial.SetTexture("_Texture", texture);
-        meshRenderer.transform.localScale = new Vector3 (texture.width, 1, texture.height);
+        //meshRenderer.transform.localScale = new Vector3 (texture.width, 1, texture.height);
 
     }
 
@@ -184,7 +206,13 @@ public class TerrainMeshGeneration : MonoBehaviour
     /// <returns></returns>
     public float GetHeight(Vector3 position)
     {
+        if (heightMapping == null)
+        {
+            Generate();
+        }
+        
         Vector2 mapped = new Vector2(position.x, position.z);
+
         if (heightMapping.ContainsKey(mapped))
         {
             return heightMapping[mapped];
@@ -207,7 +235,7 @@ public class TerrainMeshGeneration : MonoBehaviour
         }
         else
         {
-            print(minDist);
+            
             return heightMapping[closest];
         }
         
@@ -215,19 +243,33 @@ public class TerrainMeshGeneration : MonoBehaviour
 
     public Vector2 GetClosestPosition(Vector3 position)
     {
-        ///If no position is found, find closest.
+        // Adjust the position to account for the step scale and offset
+        // First, reverse the offset, then scale according to the step.
+        Vector2 adjustedPosition = new Vector2((position.x - offset.x)/step, (position.z - offset.z)/step);
+
         float minDist = Mathf.Infinity;
         Vector2 closest = Vector2.positiveInfinity;
-        foreach (var pair in heightMapping)
+
+        foreach (KeyValuePair<Vector2, float> pair in heightMapping)
         {
-            float dist = Vector2.Distance(new Vector2(position.x,position.z), pair.Key);
+            // Calculate the distance from the current adjusted position to the target position.
+            // No need to adjust each key in the dictionary because they were created with the same scale and offset in mind.
+            float dist = Vector2.Distance(adjustedPosition, pair.Key);
+
             if (dist < minDist)
             {
                 minDist = dist;
                 closest = pair.Key;
             }
         }
-        return closest;
+
+        // Adjust the closest position back using the step and offset to return the original space's position.
+        Vector2 closestInOriginalSpace = new Vector2(closest.x * step + offset.x, closest.y * step + offset.z);
+
+        // For debugging: Output the adjusted position, the closest position found in the grid space, their distance, and the closest position in the original space.
+        Debug.Log($"Adjusted Position: {adjustedPosition}, Closest Grid Position: {closest}, Distance: {minDist}, Closest in Original Space: {closestInOriginalSpace}");
+
+        return closestInOriginalSpace;
     }
 
     /// <summary>
@@ -241,7 +283,7 @@ public class TerrainMeshGeneration : MonoBehaviour
             int index = positionIndexMapping[pair.Key];
             float height = pair.Value;
             heightMapping[pair.Key] = height;
-            vertices[index] = new Vector3(pair.Key.x, height * heightScale, pair.Key.y);
+            vertices[index] = new Vector3(pair.Key.x, heightCurve.Evaluate(height) * heightScale, pair.Key.y);
           //  Debug.Log(height);
         }
         meshFilter.sharedMesh.vertices = vertices;
