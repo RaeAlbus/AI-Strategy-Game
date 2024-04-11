@@ -9,10 +9,16 @@ public class OccupancyMap : IGrid
     private Grid m_data;
 
     // Write a constructor that takes an IGrid as a parameter and sets its own size off of the grid's size
-    public OccupancyMap(Grid grid)
+    public OccupancyMap(TerrainMeshGeneration terrain)
     {
-        (width,height) = grid.GetGridSize();
-        
+        (width, height) = (terrain.Width, terrain.Depth);
+        for(int x= 0; x < width; x++)
+        {
+            for(int y= 0; y < height; y++)
+            {
+                Debug.Log("Loaded Height:" + terrain.GetHeight(new Vector3(x, 0, y)));
+            }
+        }
     }
 
     public ICell GetCellFromPos(Vector2 pos)
