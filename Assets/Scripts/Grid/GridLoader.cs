@@ -10,19 +10,26 @@ public class GridLoader : MonoBehaviour
 
     private Grid virtualGrid;
     public Grid VirtualGrid { get { return virtualGrid; } }
+
+    private IGrid occupancyMap;
     
     private MeshRenderer meshRenderer;
 
     [SerializeField]
     private Vector3 offset;
     private bool loaded = false;
+    [SerializeField]
+    private float slopeAngleThreshold = 20;
+    [SerializeField]
+    private float maxUnitRangeDist = 50f;
     private void Awake()
     {
         virtualGrid = new Grid(Mathf.RoundToInt(terrain.shape.x),
             Mathf.RoundToInt(terrain.shape.y),
-            terrain.transform.localScale.x,
-            this.offset,
-            terrain);
+            terrain,
+            degreesThreshhold:slopeAngleThreshold);
+
+        occupancyMap = new OccupancyMap(terrain,maxUnitRangeDist);
 
         meshRenderer = terrain.gameObject.GetComponent<MeshRenderer>();
         IGrid.Instance = virtualGrid;
@@ -34,17 +41,40 @@ public class GridLoader : MonoBehaviour
         
         
     }
+    private void Update()
+    {
+        if(Input.GetKeyDown(KeyCode.Space))
+            ((OccupancyMap)occupancyMap).UpdateOccupancy();
+    }
 
     private void OnDrawGizmosSelected()
     {
+        if (virtualGrid == null) return;
+        if (occupancyMap==null) return;
         if (virtualGrid.CellMapping== null) return;
 
         Vector3 center_offset = virtualGrid.GetCellOffset();
 
-        foreach (var cell in virtualGrid.CellMapping)
+        /*foreach (var cell in virtualGrid.CellMapping)
         {
             Gizmos.color = (cell.Value.GetState() == ICell.State.Traversable) ? Color.green : Color.red;
 
+            Gizmos.DrawSphere(cell.Value.GetWorldPos(), 0.5f);
+        }*/
+        foreach(var cell in virtualGrid.CellMapping)
+        {
+            ICell relCel = occupancyMap.GetCellFromPos(cell.Key);
+            if(relCel == null) continue;
+            float val = relCel.GetValue();
+            if (val < 0)
+            {
+                Gizmos.color = Color.Lerp(Color.white, Color.blue, Mathf.Abs(val));
+            }
+            else
+            {
+                Gizmos.color = Color.Lerp(Color.white, Color.red, Mathf.Abs(val));
+            }
+            
             Gizmos.DrawSphere(cell.Value.GetWorldPos(), 0.5f);
         }
     }
