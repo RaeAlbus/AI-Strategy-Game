@@ -5,10 +5,7 @@ public class DetonateEvent : AEvent
 {
     private readonly ReferenceContainer<ICell> m_detonateAt;
 
-    public DetonateEvent(ReferenceContainer<ICell> detonateAt)
-    {
-        m_detonateAt = detonateAt;
-    }
+    public DetonateEvent(ReferenceContainer<ICell> detonateAt) : base(false) { m_detonateAt = detonateAt; }
 
     public override IEnumerator Do()
     {

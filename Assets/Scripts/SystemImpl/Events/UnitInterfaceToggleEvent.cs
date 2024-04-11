@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class UnitInterfaceToggleEvent : AEvent
@@ -11,10 +10,8 @@ public class UnitInterfaceToggleEvent : AEvent
     private ReferenceContainer<GridUnit> m_unitReference;
     private ReferenceContainer<GridUnit.ActionEntry> m_chosenAction;
 
-    public UnitInterfaceToggleEvent(ReferenceContainer<GridUnit> unitReference, ReferenceContainer<GridUnit.ActionEntry> chosenAction)
+    public UnitInterfaceToggleEvent(ReferenceContainer<GridUnit> unitReference, ReferenceContainer<GridUnit.ActionEntry> chosenAction) : base(true)
     {
-        m_canUndo = true;
-
         m_unitReference = unitReference;
         m_chosenAction = chosenAction;
 

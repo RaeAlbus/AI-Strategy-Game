@@ -13,10 +13,8 @@ public class SetCameraTargetEvent : AEvent
 
     private Transform m_prior;
 
-    public SetCameraTargetEvent()
+    public SetCameraTargetEvent() : base(true)
     {
-        m_canUndo = true;
-
         if (cameraHook == null)
         {
             cameraHook = new GameObject("Camera Hook").transform;

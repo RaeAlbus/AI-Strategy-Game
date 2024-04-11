@@ -5,12 +5,7 @@ public class DelayEvent : AEvent
 {
     private float m_duration;
 
-    public DelayEvent(float duration)
-    {
-        m_canUndo = false;
-
-        m_duration = duration;
-    }
+    public DelayEvent(float duration) : base(true) { m_duration = duration; }
 
     public override IEnumerator Do()
     {

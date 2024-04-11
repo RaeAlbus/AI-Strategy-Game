@@ -7,11 +7,9 @@ public class DrawMoveAreaEvent : AEvent
     private ReferenceContainer<GridUnit> m_unit;
     private List<ICell> m_outputCells;
 
-    public DrawMoveAreaEvent(ReferenceContainer<GridUnit> unit, List<ICell> output_cells)
+    public DrawMoveAreaEvent(ReferenceContainer<GridUnit> unit, List<ICell> output_cells) : base(true)
     {
         m_unit = unit;
-        m_canUndo = true;
-
         m_outputCells = output_cells;
     }
 

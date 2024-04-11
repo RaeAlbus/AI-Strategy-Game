@@ -7,7 +7,7 @@ public class PlaceObjectEvent : AEvent
     private readonly ReferenceContainer<ICell> m_cell;
     private readonly IPlayer m_player;
 
-    public PlaceObjectEvent(GameObject prefab, ReferenceContainer<ICell> cell, IPlayer player)
+    public PlaceObjectEvent(GameObject prefab, ReferenceContainer<ICell> cell, IPlayer player) : base(false)
     {
         m_prefab = prefab;
         m_cell = cell;

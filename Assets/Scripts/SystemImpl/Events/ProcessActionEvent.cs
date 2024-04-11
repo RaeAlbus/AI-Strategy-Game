@@ -7,7 +7,7 @@ public class ProcessActionEvent : AEvent
     private ReferenceContainer<GridUnit> m_unitContainer;
     private ReferenceContainer<GridUnit.ActionEntry> m_actionContainer;
 
-    public ProcessActionEvent(IPlayer player, ReferenceContainer<GridUnit> unit_container, ReferenceContainer<GridUnit.ActionEntry> action_container)
+    public ProcessActionEvent(IPlayer player, ReferenceContainer<GridUnit> unit_container, ReferenceContainer<GridUnit.ActionEntry> action_container) : base(false)
     {
         m_associatedPlayer = player;
         m_unitContainer = unit_container;

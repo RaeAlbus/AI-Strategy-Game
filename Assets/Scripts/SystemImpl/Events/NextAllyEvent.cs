@@ -10,7 +10,7 @@ public class NextAllyEvent : AEvent
     private readonly List<GridUnit> m_hasActed;
     private readonly IPlayer m_player;
 
-    public NextAllyEvent(IPlayer player, ReferenceContainer<GridUnit> acted_ally, List<GridUnit> has_acted)
+    public NextAllyEvent(IPlayer player, ReferenceContainer<GridUnit> acted_ally, List<GridUnit> has_acted) : base(false)
     {
         m_player = player;
         m_actedAlly = acted_ally;
