@@ -7,7 +7,7 @@ public class GridHelpers : MonoBehaviour
         var grid = IGrid.Instance;
 
         var colliders = Physics.OverlapSphere(cell.GetWorldPos() + grid.GetCellOffset(), grid.GetCellScale() * 0.5f);
-
+        Debug.DrawLine(cell.GetWorldPos(), cell.GetWorldPos() + Vector3.up * 10,color:Color.red,duration:10);
         foreach (Collider c in colliders)
         {
             if (c.gameObject.TryGetComponent<T>(out var component))
@@ -18,4 +18,5 @@ public class GridHelpers : MonoBehaviour
 
         return null;
     }
+    
 }

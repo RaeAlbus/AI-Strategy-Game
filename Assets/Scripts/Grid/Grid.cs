@@ -21,6 +21,7 @@ public interface IGrid
 public class Grid : IGrid
 {
     private Dictionary<Vector2Int, ICell> cellMapping;
+    public Dictionary<Vector2Int,ICell> CellMapping {  get { return cellMapping; } }
     private Vector3 offset;
     private float scale;
     private Vector2Int gridDimensions;
@@ -29,17 +30,18 @@ public class Grid : IGrid
     {
         gridDimensions = new Vector2Int(xDim, yDim);
         this.scale = mesh.Step;
-        this.offset = Vector3.zero;
+        this.offset = mesh.GetComponent<MeshFilter>().sharedMesh.vertices[0];
 
         cellMapping = new Dictionary<Vector2Int, ICell>();
         Vector3[] verts = mesh.GetComponent<MeshFilter>().sharedMesh.vertices;
         int index = 0;
-        for (int y = 0; y < yDim; y++)
+        this.mesh = mesh;
+        for (int y = 0; y < yDim+1; y++)
         {
-            for (int x = 0; x < xDim; x++)
+            for (int x = 0; x < xDim+1; x++)
             {
                 Vector2Int cellPos = new Vector2Int(x, y);
-                Vector3 worldPos = new Vector3(x * scale, 0, y * scale) + offset;
+                Vector3 worldPos = new Vector3(x * this.scale, 0, y * this.scale) + this.offset - GetCellOffset();
                 float height = verts[index].y;
                 worldPos = new Vector3(worldPos.x, height, worldPos.z);
 
@@ -49,7 +51,7 @@ public class Grid : IGrid
                 index++;
             }
         }
-        this.mesh = mesh;
+        
     }
     private ICell.State DetermineStateBasedOnHeight(float height)
     {
@@ -57,7 +59,7 @@ public class Grid : IGrid
         float traversableHeightThreshold = 1.0f; // Example threshold
 
         // If the height is at or below the threshold, the cell is traversable; otherwise, it's an obstacle
-        return height <= traversableHeightThreshold ? ICell.State.Traversable : ICell.State.Obstacle;
+        return ICell.State.Traversable;
     }
 
     public ICell GetCellFromPos(Vector2 pos)
@@ -88,7 +90,7 @@ public class Grid : IGrid
 
     public Vector3 GetCellOffset()
     {
-        return offset;
+        return 0.5f * GetCellScale() * (Vector3.right + Vector3.forward);
     }
 
     public float GetCellScale()
@@ -111,5 +113,7 @@ public class Grid : IGrid
         Vector3 snappedWorldPos = new Vector3(snappedGridPos.x * scale + offset.x, position.y, snappedGridPos.y * scale + offset.z);
         return snappedWorldPos;
     }
+
+    
 }
 

@@ -16,29 +16,36 @@ public class GridLoader : MonoBehaviour
     [SerializeField]
     private Vector3 offset;
     private bool loaded = false;
+    private void Awake()
+    {
+        virtualGrid = new Grid(Mathf.RoundToInt(terrain.shape.x),
+            Mathf.RoundToInt(terrain.shape.y),
+            terrain.transform.localScale.x,
+            this.offset,
+            terrain);
 
+        meshRenderer = terrain.gameObject.GetComponent<MeshRenderer>();
+        IGrid.Instance = virtualGrid;
+        print("Loaded grid of size:" + terrain.shape.x + "," + terrain.shape.y);
+    }
     // Start is called before the first frame update
     void Start()
     {
         
-        virtualGrid = new Grid(Mathf.RoundToInt(terrain.shape.x),
-            Mathf.RoundToInt(terrain.shape.y),
-            terrain.transform.localScale.x,
-            this.offset, 
-            terrain);
         
-        meshRenderer = terrain.gameObject.GetComponent<MeshRenderer>();
-        IGrid.Instance = virtualGrid;
-        print("Loaded grid of size:"+terrain.shape.x+","+terrain.shape.y);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void OnDrawGizmosSelected()
     {
-        if (!loaded)
+        if (virtualGrid.CellMapping== null) return;
+
+        Vector3 center_offset = virtualGrid.GetCellOffset();
+
+        foreach (var cell in virtualGrid.CellMapping)
         {
-            //virtualGrid.UpdateWithTerrainHeight(terrain);
-            loaded = true;
+            Gizmos.color = (cell.Value.GetState() == ICell.State.Traversable) ? Color.green : Color.red;
+
+            Gizmos.DrawSphere(cell.Value.GetWorldPos(), 0.5f);
         }
     }
 }
