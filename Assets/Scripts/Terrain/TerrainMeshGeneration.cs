@@ -7,7 +7,9 @@ public class TerrainMeshGeneration : MonoBehaviour
 {
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
+    private MeshCollider meshCollider;
 
+    [Tooltip("Terrain Values")]
     [SerializeField]
     private int width = 1;
     public int Width { get { return width; } }
@@ -33,6 +35,8 @@ public class TerrainMeshGeneration : MonoBehaviour
     private float lacunarity = 1f;
     [SerializeField]
     private float heightScale = 1f;
+    [SerializeField]
+    private AnimationCurve heightCurve;
     [SerializeField]
     private TerrainType[] regions;
 
@@ -85,7 +89,18 @@ public class TerrainMeshGeneration : MonoBehaviour
     public void Generate()
     {
         CustomGenerate(offset,width, depth, step);
+        AddMeshCollider();
     }
+
+    private void AddMeshCollider()
+    {
+        if (meshCollider == null)
+        {
+            meshCollider = gameObject.AddComponent<MeshCollider>();
+        }
+        meshCollider.sharedMesh = meshFilter.sharedMesh;
+    }
+
     /// <summary>
     /// Generates a custom surface with width # of vertices.
     /// </summary>
@@ -267,7 +282,7 @@ public class TerrainMeshGeneration : MonoBehaviour
             int index = positionIndexMapping[pair.Key];
             float height = pair.Value;
             heightMapping[pair.Key] = height;
-            vertices[index] = new Vector3(pair.Key.x, height * heightScale, pair.Key.y);
+            vertices[index] = new Vector3(pair.Key.x, heightCurve.Evaluate(height) * heightScale, pair.Key.y);
           //  Debug.Log(height);
         }
         meshFilter.sharedMesh.vertices = vertices;
