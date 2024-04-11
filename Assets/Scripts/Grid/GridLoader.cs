@@ -13,6 +13,8 @@ public class GridLoader : MonoBehaviour
 
     private OccupancyMap occupancyMap;
     public OccupancyMap OccupancyMap { get { return occupancyMap; } }
+    private OccupancyMap teamOccupancyMap;
+    public OccupancyMap TeamOccupancyMap { get { return teamOccupancyMap; } }
     
     private MeshRenderer meshRenderer;
 
@@ -31,6 +33,7 @@ public class GridLoader : MonoBehaviour
             degreesThreshhold:slopeAngleThreshold);
 
         occupancyMap = new OccupancyMap(terrain,maxUnitRangeDist);
+        teamOccupancyMap = new OccupancyMap(terrain, maxUnitRangeDist,teamMode:true);
 
         meshRenderer = terrain.gameObject.GetComponent<MeshRenderer>();
         IGrid.Instance = virtualGrid;
@@ -44,8 +47,13 @@ public class GridLoader : MonoBehaviour
     }
     private void Update()
     {
-        if(Input.GetKeyDown(KeyCode.Space))
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
             occupancyMap.UpdateOccupancy();
+            teamOccupancyMap.UpdateTeamOccupancy();
+        }
+            
+     
     }
 
     private void OnDrawGizmosSelected()
@@ -64,7 +72,7 @@ public class GridLoader : MonoBehaviour
         }*/
         foreach(var cell in virtualGrid.CellMapping)
         {
-            ICell relCel = occupancyMap.GetCellFromPos(cell.Key);
+            ICell relCel = teamOccupancyMap.GetCellFromPos(cell.Key);
             if(relCel == null) continue;
             float val = relCel.GetValue();
             if (val < 0)
