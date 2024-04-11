@@ -65,6 +65,8 @@ public class AIPlayer : APlayer
         var start_cell = for_unit.GetCurrentCell();
         var sc_pos = start_cell.GetPos();
 
+        AIBlackboard currentBoard = GetComponent<BlackboardComponent>().localBlackboard;
+
         ICell dest_cell;
         do
         {
