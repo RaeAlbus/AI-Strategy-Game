@@ -23,4 +23,6 @@ public class BlackboardComponent : MonoBehaviour
     {
         localBlackboard = AIBlackboard.Instance;
     }
+
+    
 }
