@@ -31,8 +31,7 @@ public class CursorSelectCellEvent : AEvent
 
     public override void Undo()
     {
-        m_cursor.gameObject.SetActive(false);
-
         m_cursor.Selected = null;
+        m_cursor.gameObject.SetActive(false);
     }
 }

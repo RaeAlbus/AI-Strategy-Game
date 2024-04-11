@@ -13,6 +13,7 @@ public class HumanPlayer : APlayer
     private ReferenceContainer<GridUnit.ActionEntry> m_action;
 
     private List<GridUnit> m_hasActedThisTurn;
+    private bool m_canUndo;
 
     protected override void Awake()
     {
@@ -47,8 +48,14 @@ public class HumanPlayer : APlayer
         {
             // if we have someone alive, kick off the "process unit" cycle.
             ProcessUnit(null);
+            m_canUndo = true;
         }
 
+        p_eventQueue.AddToQueue(new LambdaEvent(false, () =>
+        {
+            m_canUndo = false;
+            return null;
+        }, null));
         p_eventQueue.AddToQueue(new NextTurnEvent());
     }
 
@@ -71,7 +78,7 @@ public class HumanPlayer : APlayer
     // idk if this should be here (or in the GameController). Whatever.
     public void OnBackInput(InputAction.CallbackContext context)
     {
-        if (context.performed)
+        if (m_canUndo && context.canceled)
         {
             p_eventQueue.Undo();
         }
@@ -87,6 +94,8 @@ public class HumanPlayer : APlayer
         // actions pushed to the queue after the NextTurn event, which is incorrect.
         var event_seq = new List<EventQueue.EventEntry>
         {
+            new(new ClearHistoryEvent(), pass_through: false, requeue: true),
+
             // focus camera
             new(new SetCameraTargetEvent(() => m_cursor.transform)),
             
@@ -94,7 +103,7 @@ public class HumanPlayer : APlayer
             new(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate)),
             
             // handle move
-            new(new ProcessActionEvent(this, m_selectedUnit, m_freeAction)),
+            new(new ProcessActionEvent(this, m_selectedUnit, m_freeAction), pass_through: false, requeue: true),
             
             // open UI for unit
             new(new UnitInterfaceToggleEvent(m_selectedUnit, m_action)),
@@ -102,7 +111,9 @@ public class HumanPlayer : APlayer
             // process action chosen
             new(new ProcessActionEvent(this, m_selectedUnit, m_action)),
 
-            new(new NextAllyEvent(this, m_selectedUnit, m_hasActedThisTurn))
+            new(new ClearHistoryEvent(), pass_through: false, requeue: true),
+
+            new(new NextAllyEvent(this, m_selectedUnit, m_hasActedThisTurn), false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);
@@ -114,18 +125,19 @@ public class HumanPlayer : APlayer
         var event_seq = new List<EventQueue.EventEntry>
         {
             // draw area
-            new(new DrawAreaEvent(area)),
+            new(new DrawAreaEvent(area), requeue: false),
 
             // focus camera
-            new(new SetCameraTargetEvent(() => m_cursor.transform)),
+            new(new SetCameraTargetEvent(() => m_cursor.transform), requeue: false),
 
             // cursor select area
             new(new CursorSelectCellEvent(
                     m_cursor,
                     () => m_cursor.Selected != null && predicate(m_cursor.Selected) 
-                    && (area == null || area.Contains(m_cursor.Selected)))), // if there is no constraining area or if we're in it
+                    && (area == null || area.Contains(m_cursor.Selected))), // if there is no constraining area or if we're in it
+                    requeue: false), 
 
-            new(new DumpAreaEvent())
+            new(new DumpAreaEvent(), requeue: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);
@@ -138,11 +150,21 @@ public class HumanPlayer : APlayer
         var cell_list = new List<ICell>();
         var event_seq = new List<EventQueue.EventEntry>
         {
+            new(new LambdaEvent(true, () => 
+            {
+                cell_list.Clear();
+                out_move_path.Clear();
+                return null;
+            }, () => {
+                cell_list.Clear();
+                out_move_path.Clear();
+            }), requeue: false),
+
             // draw the move area for that unit
-            new(new DrawMoveAreaEvent(for_unit, cell_list), true),
+            new(new DrawMoveAreaEvent(for_unit, cell_list), requeue: false),
 
             // activate cursor pathtrailing
-            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), true),
+            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), requeue: false),
 
             // get move destination
             new(new CursorSelectCellEvent(
@@ -156,10 +178,10 @@ public class HumanPlayer : APlayer
                             cell_list.Contains(m_cursor.Selected)
                             && (at_dest == null || at_dest.Equals(for_unit));
                     },
-                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath()))),
+                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath())), requeue : false),
 
             // untoggle pathtrailing
-            new(new PathtraceToggleEvent(false, m_cursor.gameObject), true)
+            new(new PathtraceToggleEvent(false, m_cursor.gameObject), requeue: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);

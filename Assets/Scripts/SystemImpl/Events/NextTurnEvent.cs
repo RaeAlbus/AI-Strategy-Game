@@ -8,8 +8,6 @@ public class NextTurnEvent : AEvent
     {
         GameController.Instance.NextPhase();
 
-        GameController.Instance.EventQueue.ClearHistory();
-
         yield break;
     }
 }

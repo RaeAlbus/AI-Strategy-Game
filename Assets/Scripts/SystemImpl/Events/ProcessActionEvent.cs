@@ -7,7 +7,9 @@ public class ProcessActionEvent : AEvent
     private ReferenceContainer<GridUnit> m_unitContainer;
     private ReferenceContainer<GridUnit.ActionEntry> m_actionContainer;
 
-    public ProcessActionEvent(IPlayer player, ReferenceContainer<GridUnit> unit_container, ReferenceContainer<GridUnit.ActionEntry> action_container) : base(false)
+    private bool m_wasUndone;
+
+    public ProcessActionEvent(IPlayer player, ReferenceContainer<GridUnit> unit_container, ReferenceContainer<GridUnit.ActionEntry> action_container) : base(true)
     {
         m_associatedPlayer = player;
         m_unitContainer = unit_container;
@@ -24,5 +26,11 @@ public class ProcessActionEvent : AEvent
         --m_actionContainer.Value.ResourcesLeft;
 
         yield return m_actionContainer.Value.Behavior.ActionEnumeration();
+    }
+
+    public override void Undo()
+    {
+        m_wasUndone = true;
+        ++m_actionContainer.Value.ResourcesLeft;
     }
 }

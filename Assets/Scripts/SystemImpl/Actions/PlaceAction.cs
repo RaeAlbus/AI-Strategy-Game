@@ -17,20 +17,18 @@ public class PlaceAction : AMovePreviewUnitAction
         var event_list = new List<EventQueue.EventEntry>
         {
             // transfer camera to target
-            new(new SetCameraTargetEvent(() => target_ref.Value.GetWorldPos())),
+            new(new SetCameraTargetEvent(() => target_ref.Value.GetWorldPos()), requeue: false),
             
             // play place animation
             // TODO add to queue 
 
             // delay
-            new(new DelayEvent(0.75f)),
+            new(new DelayEvent(0.75f), requeue: false),
 
-            new(new DumpAreaEvent()),
+            new(new DumpAreaEvent(), requeue: false),
 
             // interact with cell
-            new(new PlaceObjectEvent(m_toInstantiate, target_ref, p_associatedPlayer))
-
-            // transfer camera?
+            new(new PlaceObjectEvent(m_toInstantiate, target_ref, p_associatedPlayer), requeue: false)
         };
 
         // see ShootAction for why these are in this order

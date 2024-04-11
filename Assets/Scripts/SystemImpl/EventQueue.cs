@@ -13,17 +13,27 @@ public class EventQueue : MonoBehaviour
     {
         public IEvent Event;
         public bool PassThrough;
+        public bool Requeue;
 
-        public EventEntry(IEvent e, bool pass_through)
+        public EventEntry(IEvent e, bool pass_through, bool requeue)
         {
             Event = e;
             PassThrough = pass_through;
+            Requeue = requeue;
+        }
+
+        public EventEntry(IEvent e, bool requeue)
+        {
+            Event = e;
+            PassThrough = true;
+            Requeue = requeue;
         }
 
         public EventEntry(IEvent e)
         {
             Event = e;
             PassThrough = true;
+            Requeue = true;
         }
     }
 
@@ -57,41 +67,67 @@ public class EventQueue : MonoBehaviour
 
     private IEnumerator IEProcessEvents()
     {
+        Debug.Log("Starting with " + m_queue[0].Event.GetType());
+
         while (m_queue.Count > 0)
         {
             var ev = PopEvent();
 
-            yield return ev.Event.Do();
-
+            Debug.Log("Popped " + ev.Event.GetType());
             m_history.Push(ev);
+
+            yield return ev.Event.Do();
         }
     }
 
     public void Undo()
     {
-        // DebugQueue();
-        if (m_history.Count > 0)
+        Debug.LogWarning("New Undo");
+
+        if (m_coroutine != null)
+        {
+            StopCoroutine(m_coroutine);
+            m_coroutine = null;
+        }
+
+        DebugQueue();
+
+        bool first_pop = true;
+
+        while (m_history.Count > 0)
         {
             var ev = m_history.Pop();
 
-            // if this is a blocking event, exit early
-            if (!ev.PassThrough)
-                return;
+            /*if (!first_pop && !ev.PassThrough)
+            {
+                break;
+            */
 
             if (ev.Event.CanUndo())
+            {
                 ev.Event.Undo();
 
-            Debug.Log(ev.Event.GetType() + " " + (ev.Event.CanUndo() ? " was undone" : " wasn't undone"));
+                if (ev.Requeue)
+                {
+                    Debug.LogWarning("Requeued " + ev.Event.GetType());
+                    PushToFront(ev);
+                }
 
-            // TODO fix: this doesn't work
-            // it has to re-add the event that was just undone to the front of the queue
-            // meaning it also has to stop and restart the coroutine.
+                if (!first_pop && !ev.PassThrough)
+                {
+                    break;
+                }
+
+                first_pop = false;
+            }
         }
+
+        m_coroutine = StartCoroutine(IEProcessEvents());
     }
 
-    public void AddToQueue(IEvent e, bool pass_through = true)
+    public void AddToQueue(IEvent e, bool pass_through = true, bool requeue = true)
     {
-        PushToEnd(new EventEntry(e, pass_through));
+        PushToEnd(new EventEntry(e, pass_through, requeue));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
@@ -117,7 +153,7 @@ public class EventQueue : MonoBehaviour
 
         while (enumerator.MoveNext());
 
-        m_history.Push(new EventEntry(e));
+        m_history.Push(new EventEntry(e, requeue: false));
     }
 
     public void ClearHistory()
@@ -127,7 +163,7 @@ public class EventQueue : MonoBehaviour
 
     private void DebugQueue()
     {
-        var builder = new StringBuilder();
+        var builder = new StringBuilder("Queue: \n");
 
         foreach (var e in m_queue)
         {

@@ -25,17 +25,17 @@ public class ShootAction : AMovePreviewUnitAction
             // TODO add to queue 
 
             // transfer camera to target
-            new(new SetCameraTargetEvent(() => target_ref.Value.transform.position)),
+            new(new SetCameraTargetEvent(() => target_ref.Value.transform.position), requeue: false),
 
-            new(new DelayEvent(0.75f)),
+            new(new DelayEvent(0.75f), requeue: false),
 
             // damage target
             // this is instantaneous for now, but TODO
-            new(new LambdaEvent(false, () => { target_ref.Value.Damage(); return null; }, null)),
+            new(new LambdaEvent(false, () => { target_ref.Value.Damage(); return null; }, null), requeue : false),
 
-            new(new DelayEvent(1f), true),
+            new(new DelayEvent(1f), requeue : false),
 
-            new(new DumpAreaEvent())
+            new(new DumpAreaEvent(), requeue: false)
 
             // transfer camera?
         };

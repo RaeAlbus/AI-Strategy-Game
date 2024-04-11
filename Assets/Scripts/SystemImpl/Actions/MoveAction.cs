@@ -14,13 +14,13 @@ public class MoveAction : AUnitAction
         var event_list = new List<EventQueue.EventEntry>
         {
             // follow unit
-            new(new SetCameraTargetEvent(() => p_associatedUnit.transform)),
+            new(new SetCameraTargetEvent(() => p_associatedUnit.transform), requeue: false),
 
             // do move action
-            new(new MoveUnitEvent(p_associatedUnit, move_path, m_moveSpeed)),
+            new(new MoveUnitEvent(p_associatedUnit, move_path, m_moveSpeed), requeue: false),
 
             // clear move area
-            new(new DumpAreaEvent())
+            new(new DumpAreaEvent(), requeue: false)
         };
 
         // see ShootAction for why these are in this order
