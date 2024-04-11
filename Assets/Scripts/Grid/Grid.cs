@@ -26,7 +26,7 @@ public class Grid : IGrid
     private float scale;
     private Vector2Int gridDimensions;
     private TerrainMeshGeneration mesh;
-    public Grid(int xDim, int yDim, float scale, Vector3 offset, TerrainMeshGeneration mesh)
+    public Grid(int xDim, int yDim, TerrainMeshGeneration mesh,float degreesThreshhold=20)
     {
         gridDimensions = new Vector2Int(xDim, yDim);
         this.scale = mesh.Step;
@@ -44,8 +44,8 @@ public class Grid : IGrid
                 Vector3 worldPos = new Vector3(x * this.scale, 0, y * this.scale) + this.offset - GetCellOffset();
                 float height = verts[index].y;
                 worldPos = new Vector3(worldPos.x, height, worldPos.z);
-
-                ICell.State state = DetermineStateBasedOnHeight(height); // Placeholder for your state determination logic
+                Vector3 norm = mesh.GetComponent<MeshFilter>().sharedMesh.normals[index];
+                ICell.State state = DetermineStateBasedOnNormal(norm,degreesThreshhold); // Placeholder for your state determination logic
                 ICell cell = new Cell(cellPos, worldPos, state);
                 cellMapping[cellPos] = cell;
                 index++;
@@ -53,13 +53,10 @@ public class Grid : IGrid
         }
         
     }
-    private ICell.State DetermineStateBasedOnHeight(float height)
+    private ICell.State DetermineStateBasedOnNormal(Vector3 norm,float degreesThreshhold)
     {
-        // Define a height threshold for determining traversability
-        float traversableHeightThreshold = 1.0f; // Example threshold
-
-        // If the height is at or below the threshold, the cell is traversable; otherwise, it's an obstacle
-        return ICell.State.Traversable;
+        float angle = Vector3.Angle(norm, Vector3.up);
+        return angle<degreesThreshhold? ICell.State.Traversable:ICell.State.Obstacle;
     }
 
     public ICell GetCellFromPos(Vector2 pos)
@@ -112,6 +109,11 @@ public class Grid : IGrid
         // Convert back to world position
         Vector3 snappedWorldPos = new Vector3(snappedGridPos.x * scale + offset.x, position.y, snappedGridPos.y * scale + offset.z);
         return snappedWorldPos;
+    }
+
+    public void SetCell(Vector2Int pos, ICell cell)
+    {
+        this.cellMapping[pos] = cell;
     }
 
     

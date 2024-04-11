@@ -45,6 +45,7 @@ public class TerrainMeshGeneration : MonoBehaviour
     private Vector3[] vertices;
     private int[] triangles;
     private Vector3[] normals;
+    public Vector3[] Normals {  get { return normals; } }
     private Vector2[] uvs;
     private Dictionary<Vector2, float> heightMapping;
     private Dictionary<Vector2, int> positionIndexMapping;
