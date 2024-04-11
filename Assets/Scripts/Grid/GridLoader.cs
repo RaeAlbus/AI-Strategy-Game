@@ -11,7 +11,8 @@ public class GridLoader : MonoBehaviour
     private Grid virtualGrid;
     public Grid VirtualGrid { get { return virtualGrid; } }
 
-    private IGrid occupancyMap;
+    private OccupancyMap occupancyMap;
+    public OccupancyMap OccupancyMap { get { return occupancyMap; } }
     
     private MeshRenderer meshRenderer;
 
@@ -44,7 +45,7 @@ public class GridLoader : MonoBehaviour
     private void Update()
     {
         if(Input.GetKeyDown(KeyCode.Space))
-            ((OccupancyMap)occupancyMap).UpdateOccupancy();
+            occupancyMap.UpdateOccupancy();
     }
 
     private void OnDrawGizmosSelected()
