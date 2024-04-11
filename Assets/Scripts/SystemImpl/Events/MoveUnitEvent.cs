@@ -25,7 +25,12 @@ public class MoveUnitEvent : AEvent
 
     public override IEnumerator Do()
     {
-        m_unitCC = m_unitContainer.Value.gameObject.GetComponent<CharacterController>();
+        // if there isn't a CC on a character ordained to move, we don't care.
+        if (!m_unitContainer.Value.gameObject.TryGetComponent(out m_unitCC))
+        {
+            yield break;
+        }
+
         m_initialPos = m_unitCC.transform.position;
 
         int index = 0;
@@ -57,6 +62,8 @@ public class MoveUnitEvent : AEvent
 
     public override void Undo()
     {
+        if (m_unitCC == null) return;
+
         m_unitCC.transform.position = m_initialPos;
     }
 }

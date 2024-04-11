@@ -1,22 +1,29 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlaceObjectEvent : AEvent
 {
-    private GameObject m_prefab;
-    private ReferenceContainer<ICell> m_cell;
+    private readonly GameObject m_prefab;
+    private readonly ReferenceContainer<ICell> m_cell;
+    private readonly IPlayer m_player;
 
-    public PlaceObjectEvent(GameObject prefab, ReferenceContainer<ICell> cell)
+    public PlaceObjectEvent(GameObject prefab, ReferenceContainer<ICell> cell, IPlayer player)
     {
         m_prefab = prefab;
         m_cell = cell;
+        m_player = player;
     }
 
     public override IEnumerator Do()
     {
-        // GameObject.Instantiate(m_prefab)
+        var go = GameObject.Instantiate(m_prefab, m_cell.Value.GetWorldPos(), Quaternion.identity);
 
-        yield break;
+        if (go.TryGetComponent<APlaceable>(out var component))
+        {
+            component.Start(); // to ensure init happens
+            component.PlacedBy(m_player);
+        }
+
+        yield return new WaitForSeconds(1f);
     }
 }

@@ -1,19 +1,26 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class SetCameraTargetEvent : AEvent
 {
     private static CameraBehaviour cameraBehaviour;
+    private static Transform cameraHook;
 
-    private readonly ReferenceContainer<GridUnit> m_unitContainer; // oops, disgusting
-    private readonly Transform m_target;
+    private readonly Func<Vector3> m_posSupplier;
+    private readonly Func<Transform> m_transformSupplier;
+    private Transform m_target;
 
     private Transform m_prior;
 
-    public SetCameraTargetEvent(Transform target)
+    public SetCameraTargetEvent()
     {
         m_canUndo = true;
-        m_target = target;
+
+        if (cameraHook == null)
+        {
+            cameraHook = new GameObject("Camera Hook").transform;
+        }
 
         if (cameraBehaviour == null)
         {
@@ -21,24 +28,29 @@ public class SetCameraTargetEvent : AEvent
         }
     }
 
-    public SetCameraTargetEvent(ReferenceContainer<GridUnit> unit_target) : this((Transform)null) // why is this allowed? tf?
+    public SetCameraTargetEvent(Func<Transform> transformSupplier) : this()
     {
-        m_unitContainer = unit_target;
+        m_transformSupplier = transformSupplier;
     }
 
-    public SetCameraTargetEvent(Vector3 world_pos) : this((Transform)null)
+    public SetCameraTargetEvent(Func<Vector3> posSupplier) : this()
     {
-        var g = new GameObject("Camera Hook");
-        g.transform.position = world_pos;
+        m_posSupplier = posSupplier;
 
-        m_target = g.transform;
+        m_target = cameraHook;
     }
 
     public override IEnumerator Do()
     {
         m_prior = cameraBehaviour.GetTracked();
 
-        cameraBehaviour.SetTracked(m_target == null ? m_unitContainer.Value.transform : m_target);
+        // if we have a source of a static position, update the hook to that position
+        if (m_posSupplier != null && cameraHook != null) cameraHook.transform.position = m_posSupplier();
+
+        // likewise for transform sources
+        if (m_target == null && m_transformSupplier != null) m_target = m_transformSupplier();
+
+        cameraBehaviour.SetTracked(m_target);
 
         yield break;
     }

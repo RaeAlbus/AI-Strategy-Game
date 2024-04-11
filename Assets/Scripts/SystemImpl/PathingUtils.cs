@@ -14,8 +14,6 @@ public class PathingUtils
         (0, -1)
     };
 
-    private static float CELL_TRAVERSAL_COST = 1f;
-
     public static List<ICell> GetNeighbors(IGrid grid, ICell cell, bool only_passable)
     {
         var bounds = grid.GetGridSize();
@@ -43,7 +41,7 @@ public class PathingUtils
         return neighbors;
     }
 
-    public static List<ICell> FloodCellArea(IGrid grid, int up_to, int sx, int sy, bool only_passable = true)
+    public static List<ICell> FloodCellArea(IGrid grid, int up_to, int sx, int sy, bool only_passable = true, bool use_traversability = false)
     {
         var origin = grid.GetCellFromPos(new(sx, sy));
         var area = new List<ICell>();
@@ -51,9 +49,9 @@ public class PathingUtils
         var todo = new Stack<ICell>();
         todo.Push(origin);
 
-        var table = new Dictionary<ICell, int>
+        var table = new Dictionary<ICell, float>
         {
-            { origin, 0 }
+            { origin, 0f }
         };
 
         while (todo.Count > 0)
@@ -72,12 +70,14 @@ public class PathingUtils
             {
                 bool has_entry = table.TryGetValue(ncell, out var ndist);
 
+                float dist_mod = use_traversability ? ncell.GetTraversability() : 1f;
+
                 // if the neighbor exists in the table and that dist is worse than this one, update it
                 // and add it to a queue to be looked at again. Additionally, do the same if the neighbor
                 // doesn't have an entry.
-                if ((has_entry && ndist > dist + 1) || !has_entry)
+                if ((has_entry && ndist > dist + dist_mod) || !has_entry)
                 {
-                    table[ncell] = dist + 1;
+                    table[ncell] = dist + dist_mod;
                     todo.Push(ncell);
                 }
             }
@@ -121,7 +121,7 @@ public class PathingUtils
 
             foreach (ICell ncell in PathingUtils.GetNeighbors(grid, current, true))
             {
-                float new_cost = cost_so_far[current] + CELL_TRAVERSAL_COST;
+                float new_cost = cost_so_far[current] + current.GetTraversability();
 
                 if (!cost_so_far.ContainsKey(ncell) || new_cost < cost_so_far[ncell])
                 {

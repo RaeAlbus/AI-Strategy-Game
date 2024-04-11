@@ -17,20 +17,18 @@ public class PlaceAction : AMovePreviewUnitAction
         var event_list = new List<EventQueue.EventEntry>
         {
             // transfer camera to target
-            new(new SetCameraTargetEvent(target_ref.Value.GetWorldPos())),
+            new(new SetCameraTargetEvent(() => target_ref.Value.GetWorldPos())),
             
-            // play interact animation
+            // play place animation
             // TODO add to queue 
 
             // delay
             new(new DelayEvent(0.75f)),
 
+            new(new DumpAreaEvent()),
+
             // interact with cell
-            new(new PlaceObjectEvent(m_toInstantiate, target_ref)),
-
-            new(new DelayEvent(1f), true),
-
-            new(new DumpAreaEvent())
+            new(new PlaceObjectEvent(m_toInstantiate, target_ref, p_associatedPlayer))
 
             // transfer camera?
         };
@@ -41,7 +39,7 @@ public class PlaceAction : AMovePreviewUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area,
             (ICell target) =>
             {
-                var component = GridHelpers.GetComponentAtCell<MonoBehaviour>(target);
+                var component = GridUtils.GetComponentAtCell<MonoBehaviour>(target);
 
                 if (component == null)
                 {
@@ -55,5 +53,5 @@ public class PlaceAction : AMovePreviewUnitAction
         yield break;
     }
 
-    protected override bool CanTakeActionPredicate(GridUnit prospective) => m_cellCache.Any((ICell cell) => GridHelpers.GetComponentAtCell<MonoBehaviour>(cell) == null);
+    protected override bool CanTakeActionPredicate(GridUnit prospective) => m_cellCache.Any((ICell cell) => GridUtils.GetComponentAtCell<MonoBehaviour>(cell) == null);
 }

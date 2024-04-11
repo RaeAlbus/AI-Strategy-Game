@@ -37,6 +37,13 @@ public class StubGridImpl : MonoBehaviour, IGrid
                 Vector2Int grid_pos = new(x, y);
                 Vector3 world_pos = new Vector3(x * m_cellSize, m_gridY, y * m_cellSize) + transform.position;
 
+                var cell = new Cell(
+                        grid_pos,
+                        world_pos,
+                        random.NextDouble() > m_impassiblePercentage ? ICell.State.Traversable : ICell.State.Obstacle);
+
+                if (cell.GetState() == ICell.State.Obstacle) cell.SetTraversability(ICell.OBSTACLE_VALUE);
+
                 m_cellMap.Add(
                     new(x, y), 
                     new Cell(
@@ -105,7 +112,9 @@ public class StubGridImpl : MonoBehaviour, IGrid
 
         foreach (var cell in m_cellList)
         {
-            Gizmos.color = (cell.GetState() == ICell.State.Traversable) ? Color.green : Color.red;
+            if (cell.GetState() == ICell.State.Obstacle) Gizmos.color = Color.red;
+            else if (cell.GetTraversability() > 1f) Gizmos.color = Color.magenta;
+            else Gizmos.color = Color.blue;
 
             Gizmos.DrawSphere(cell.GetWorldPos() + center_offset, m_debugSphereRadius);
         }

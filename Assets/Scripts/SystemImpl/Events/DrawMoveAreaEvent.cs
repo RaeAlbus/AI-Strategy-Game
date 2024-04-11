@@ -19,7 +19,7 @@ public class DrawMoveAreaEvent : AEvent
     {
         var cell_pos = m_unit.Value.GetCurrentCell().GetPos();
 
-        var cells = PathingUtils.FloodCellArea(IGrid.Instance, m_unit.Value.GetMove(), (int)cell_pos.x, (int)cell_pos.y);
+        var cells = PathingUtils.FloodCellArea(IGrid.Instance, m_unit.Value.GetMove(), (int)cell_pos.x, (int)cell_pos.y, true, true);
 
         m_outputCells.AddRange(cells);
 

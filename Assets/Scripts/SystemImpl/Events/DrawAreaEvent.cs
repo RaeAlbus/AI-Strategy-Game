@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class DrawAreaEvent : AEvent
 {
-    private List<ICell> m_cells;
+    private readonly List<ICell> m_cells;
 
     public DrawAreaEvent(List<ICell> cells)
     {

@@ -25,7 +25,7 @@ public class ShootAction : AMovePreviewUnitAction
             // TODO add to queue 
 
             // transfer camera to target
-            new(new SetCameraTargetEvent(target_ref)),
+            new(new SetCameraTargetEvent(() => target_ref.Value.transform.position)),
 
             new(new DelayEvent(0.75f)),
 
@@ -50,7 +50,7 @@ public class ShootAction : AMovePreviewUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area,
             (ICell target) =>
             {
-                var component = GridHelpers.GetComponentAtCell<GridUnit>(target);
+                var component = GridUtils.GetComponentAtCell<GridUnit>(target);
 
                 if (component != null && component.GetAllegiance() != p_associatedUnit.GetAllegiance())
                 {
@@ -66,7 +66,7 @@ public class ShootAction : AMovePreviewUnitAction
 
     protected override bool CanTakeActionPredicate(GridUnit prospective)
     {
-        return m_cellCache.Any((ICell cell) => ExistsAndNotAllied(prospective, GridHelpers.GetComponentAtCell<GridUnit>(cell)));
+        return m_cellCache.Any((ICell cell) => ExistsAndNotAllied(prospective, GridUtils.GetComponentAtCell<GridUnit>(cell)));
     }
 
     private bool ExistsAndNotAllied(GridUnit prospective_unit, GridUnit compared)

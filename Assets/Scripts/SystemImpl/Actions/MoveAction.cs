@@ -14,7 +14,7 @@ public class MoveAction : AUnitAction
         var event_list = new List<EventQueue.EventEntry>
         {
             // follow unit
-            new(new SetCameraTargetEvent(p_associatedUnit)),
+            new(new SetCameraTargetEvent(() => p_associatedUnit.transform)),
 
             // do move action
             new(new MoveUnitEvent(p_associatedUnit, move_path, m_moveSpeed)),
