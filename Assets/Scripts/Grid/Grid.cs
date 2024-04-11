@@ -20,54 +20,70 @@ public interface IGrid
 
 public class Grid : IGrid
 {
-    private Dictionary<Vector2, ICell> cellMapping;
+    private Dictionary<Vector2Int, ICell> cellMapping;
     private Vector3 offset;
     private float scale;
-    private int xDim, yDim;
+    private Vector2Int gridDimensions;
     private TerrainMeshGeneration mesh;
     public Grid(int xDim, int yDim, float scale, Vector3 offset, TerrainMeshGeneration mesh)
     {
-        cellMapping = new Dictionary<Vector2, ICell>();
+        gridDimensions = new Vector2Int(xDim, yDim);
+        this.scale = mesh.Step;
+        this.offset = Vector3.zero;
+
+        cellMapping = new Dictionary<Vector2Int, ICell>();
         Vector3[] verts = mesh.GetComponent<MeshFilter>().sharedMesh.vertices;
-        Vector3[] normals = mesh.GetComponent<MeshFilter>().sharedMesh.normals; // Get normals
         int index = 0;
         for (int y = 0; y < yDim; y++)
         {
             for (int x = 0; x < xDim; x++)
             {
-                Vector2 cellPos = new Vector2(x, y);
-                Vector3 worldPos = mesh.Step * cellPos;
+                Vector2Int cellPos = new Vector2Int(x, y);
+                Vector3 worldPos = new Vector3(x * scale, 0, y * scale) + offset;
                 float height = verts[index].y;
-                worldPos = new Vector3(worldPos.x, height, worldPos.y) + offset;
+                worldPos = new Vector3(worldPos.x, height, worldPos.z);
 
-                // Determine if cell is traversable based on the angle of its normal
-                float angle = Vector3.Angle(normals[index], Vector3.up);
-                ICell.State state = angle <= 20f ? ICell.State.Traversable : ICell.State.Obstacle;
-
+                ICell.State state = DetermineStateBasedOnHeight(height); // Placeholder for your state determination logic
                 ICell cell = new Cell(cellPos, worldPos, state);
                 cellMapping[cellPos] = cell;
                 index++;
             }
         }
-        this.xDim = xDim;
-        this.yDim = yDim;
-        this.scale = scale;
-        this.offset = offset;
         this.mesh = mesh;
+    }
+    private ICell.State DetermineStateBasedOnHeight(float height)
+    {
+        // Define a height threshold for determining traversability
+        float traversableHeightThreshold = 1.0f; // Example threshold
+
+        // If the height is at or below the threshold, the cell is traversable; otherwise, it's an obstacle
+        return height <= traversableHeightThreshold ? ICell.State.Traversable : ICell.State.Obstacle;
     }
 
     public ICell GetCellFromPos(Vector2 pos)
     {
-        // Clamp pos to ensure it's within the grid bounds
-        Vector2 clampedPos = new Vector2(Mathf.RoundToInt(Mathf.Clamp(pos.x, 0, xDim - 1)), Mathf.RoundToInt(Mathf.Clamp(pos.y, 0, yDim - 1)));
-        return cellMapping[clampedPos];
+        Vector2Int gridPos = new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.y));
+        gridPos = ClampToGridDimensions(gridPos);
+
+        return cellMapping.TryGetValue(gridPos, out ICell cell) ? cell : null;
     }
 
     public ICell GetCellFromWorldPos(Vector3 pos)
     {
-        // Convert world position to grid coordinates
-        Vector2 gridPos = new Vector2((pos.x - offset.x) / scale, (pos.z - offset.z) / scale);
+        Vector2Int gridPos = WorldToGridPos(pos);
         return GetCellFromPos(gridPos);
+    }
+    private Vector2Int WorldToGridPos(Vector3 worldPos)
+    {
+        Vector3 localPos = worldPos - offset;
+        Vector2Int gridPos = new Vector2Int(Mathf.FloorToInt(localPos.x / scale), Mathf.FloorToInt(localPos.z / scale));
+        return ClampToGridDimensions(gridPos);
+    }
+    private Vector2Int ClampToGridDimensions(Vector2Int gridPos)
+    {
+        return new Vector2Int(
+            Mathf.Clamp(gridPos.x, 0, gridDimensions.x - 1),
+            Mathf.Clamp(gridPos.y, 0, gridDimensions.y - 1));
     }
 
     public Vector3 GetCellOffset()
@@ -82,7 +98,7 @@ public class Grid : IGrid
 
     public (int x, int y) GetGridSize()
     {
-        return (xDim, yDim);
+        return (gridDimensions.x, gridDimensions.y);
     }
 
     public Vector3 SnapPositionToGrid(Vector3 position)
