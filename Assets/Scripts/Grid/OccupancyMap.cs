@@ -116,7 +116,7 @@ public class OccupancyMap : IGrid
             if (unit.GetAllegiance() == teamNum)
             {
                 float dist = Vector3.Distance(teamCenter,unit.transform.position);
-                cohesion *= 1 - Mathf.Min(dist - maxCellDist,0) / 50f;
+                cohesion *= 1 - Mathf.Min(dist - maxCellDist,0) / maxCellDist;
             }
         }
 
