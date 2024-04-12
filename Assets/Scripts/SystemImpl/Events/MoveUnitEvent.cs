@@ -39,15 +39,16 @@ public class MoveUnitEvent : AEvent
             var to_dest = dest - m_unitCC.transform.position;
             to_dest.y = 0f;
 
-            if (to_dest.sqrMagnitude < 0.05f) 
+            if (to_dest.sqrMagnitude < 0.05f)
             {
                 ++index;
                 continue;
             }
 
-            var dir_to_dest = to_dest.normalized;
-
-            m_unitCC.SimpleMove(dir_to_dest * m_moveSpeed);
+            m_unitCC.transform.position = Vector3.MoveTowards(m_unitCC.transform.position, dest, Time.deltaTime * m_moveSpeed);
+            //m_unitCC.SimpleMove(Vector3.zero);
+            //var dir_to_dest = to_dest.normalized;
+            //m_unitCC.SimpleMove(dir_to_dest * m_moveSpeed);
 
             yield return new WaitForEndOfFrame();
         }

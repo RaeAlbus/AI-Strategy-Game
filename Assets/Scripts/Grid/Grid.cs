@@ -45,8 +45,8 @@ public class Grid : IGrid
                 float height = verts[index].y;
                 worldPos = new Vector3(worldPos.x, height, worldPos.z);
                 Vector3 norm = mesh.GetComponent<MeshFilter>().sharedMesh.normals[index];
-                ICell.State state = DetermineStateBasedOnNormal(norm,degreesThreshhold); // Placeholder for your state determination logic
-                ICell cell = new Cell(cellPos, worldPos, state,norm);
+                ICell.State state = DeterminateStateFromHeight(height); //DetermineStateBasedOnNormal(norm,degreesThreshhold); // Placeholder for your state determination logic
+                ICell cell = new Cell(cellPos, worldPos, state, norm, 1f);
                 cellMapping[cellPos] = cell;
                 index++;
             }
@@ -57,6 +57,12 @@ public class Grid : IGrid
     {
         float angle = Vector3.Angle(norm, Vector3.up);
         return angle<degreesThreshhold? ICell.State.Traversable:ICell.State.Obstacle;
+    }
+
+    private ICell.State DeterminateStateFromHeight(float height)
+    {
+        float cutoff = 0.4f;
+        return height < cutoff ? ICell.State.Obstacle : ICell.State.Traversable;
     }
 
     public ICell GetCellFromPos(Vector2 pos)
