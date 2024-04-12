@@ -6,31 +6,29 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "UnitAction", menuName = "ScriptableObjects/Place", order = 1)]
 public class PlaceAction : AMovePreviewUnitAction
 {
+    [SerializeField] private GameObject m_toInstantiate;
+
     public override IEnumerator ActionEnumeration()
     {
         var cell_area = m_cellCache;
 
-        var useable_ref = new ReferenceContainer<AUsable>();
+        var target_ref = new ReferenceContainer<ICell>();
 
         var event_list = new List<EventQueue.EventEntry>
         {
             // transfer camera to target
-            new(new SetCameraTargetEvent(useable_ref.Value.GetCell().GetWorldPos())),
+            new(new SetCameraTargetEvent(() => target_ref.Value.GetWorldPos()), logged: false),
             
-            // play interact animation
+            // play place animation
             // TODO add to queue 
 
             // delay
-            new(new DelayEvent(0.75f)),
+            new(new DelayEvent(0.75f), logged: false),
+
+            new(new DumpAreaEvent(), logged: false),
 
             // interact with cell
-            // new(new InteractEvent((AUsable)useable_ref)),
-
-            new(new DelayEvent(1f), true),
-
-            new(new DumpAreaEvent())
-
-            // transfer camera?
+            new(new PlaceObjectEvent(m_toInstantiate, target_ref, p_associatedPlayer), logged: false)
         };
 
         // see ShootAction for why these are in this order
@@ -39,11 +37,11 @@ public class PlaceAction : AMovePreviewUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area,
             (ICell target) =>
             {
-                var component = GridHelpers.GetComponentAtCell<AUsable>(target);
+                var component = GridUtils.GetComponentAtCell<MonoBehaviour>(target);
 
-                if (component != null)
+                if (component == null)
                 {
-                    useable_ref.Value = component;
+                    target_ref.Value = target;
                     return true;
                 }
 
@@ -53,5 +51,5 @@ public class PlaceAction : AMovePreviewUnitAction
         yield break;
     }
 
-    protected override bool CanTakeActionPredicate(GridUnit prospective) => m_cellCache.Any((ICell cell) => GridHelpers.GetComponentAtCell<MonoBehaviour>(cell) == null);
+    protected override bool CanTakeActionPredicate(GridUnit prospective) => m_cellCache.Any((ICell cell) => GridUtils.GetComponentAtCell<MonoBehaviour>(cell) == null);
 }

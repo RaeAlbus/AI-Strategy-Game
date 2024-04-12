@@ -15,7 +15,7 @@ public class InteractAction : AMovePreviewUnitAction
         var event_list = new List<EventQueue.EventEntry>
         {
             // transfer camera to target
-            new(new SetCameraTargetEvent(useable_ref.Value.GetCell().GetWorldPos())),
+            new(new SetCameraTargetEvent(() => useable_ref.Value.GetCell().GetWorldPos())),
             
             // play interact animation
             // TODO add to queue 
@@ -39,7 +39,7 @@ public class InteractAction : AMovePreviewUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area, 
             (ICell target) =>
             {
-                var component = GridHelpers.GetComponentAtCell<AUsable>(target);
+                var component = GridUtils.GetComponentAtCell<AUsable>(target);
 
                 if (component != null)
                 {
@@ -53,5 +53,5 @@ public class InteractAction : AMovePreviewUnitAction
         yield break;
     }
 
-    protected override bool CanTakeActionPredicate(GridUnit prospective) => m_cellCache.Any((ICell cell) => GridHelpers.GetComponentAtCell<AUsable>(cell) != null);
+    protected override bool CanTakeActionPredicate(GridUnit prospective) => m_cellCache.Any((ICell cell) => GridUtils.GetComponentAtCell<AUsable>(cell) != null);
 }

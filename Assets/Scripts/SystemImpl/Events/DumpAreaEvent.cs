@@ -1,16 +1,22 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 
 public class DumpAreaEvent : AEvent
 {
-    // TODO this should be undo-able, and the undo-action should re-draw the area.
+    private List<ICell> m_area;
+
+    public DumpAreaEvent() : base(true) { }
+
     public override IEnumerator Do()
     {
-        Debug.LogWarning("TODO");
-
+        m_area = GameController.Instance.AreaView.GetDrawnCells();
         GameController.Instance.AreaView.DumpArea();
 
         yield break;
+    }
+
+    public override void Undo()
+    {
+        GameController.Instance.AreaView.DrawArea(m_area);
     }
 }

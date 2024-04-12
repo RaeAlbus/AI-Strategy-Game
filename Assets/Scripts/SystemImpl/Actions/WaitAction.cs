@@ -6,7 +6,7 @@ public class WaitAction : AUnitAction
 {
     public override IEnumerator ActionEnumeration()
     {
-        GameController.Instance.EventQueue.AddToQueue(new DelayEvent(1f));
+        GameController.Instance.EventQueue.AddToQueue(new DelayEvent(1f), true, false);
 
         yield break;
     }
