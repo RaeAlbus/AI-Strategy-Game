@@ -2,9 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BlackBoardLocal : IAIBlackBoard
+public class BlackBoardLocal : MonoBehaviour
 {
     public OccupancyMap occupancyMap = OccupancyMap.Instance;
+
+    public BlackBoardLocal(OccupancyMap occupancy)
+    {
+        occupancyMap = occupancy;
+    }
 
     public BlackBoardLocal(BlackBoardLocal board)
     {

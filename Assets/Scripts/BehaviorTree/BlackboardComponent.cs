@@ -9,7 +9,7 @@ public class BlackboardComponent : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        localBlackboard = IAIBlackBoard.Instance;
+        localBlackboard = AIBlackboard.Instance;
     }
 
     //Creates copy of global blackboard for this AI when it gets signal jammed
@@ -21,8 +21,17 @@ public class BlackboardComponent : MonoBehaviour
     //Rejoins AI to the global blackboard when its signal is no longer jammed
     private void EnterGlobalBlackboard()
     {
-        localBlackboard = IAIBlackBoard.Instance;
+        localBlackboard = AIBlackboard.Instance;
     }
 
+    public Vector2 PickDestination(GridUnit gridUnit)
+    {
+        return localBlackboard.selectDestination(gridUnit);
+    }
+
+    public void UpdateBlackboard()
+    {
+        localBlackboard.UpdateOccupancyForUnits();
+    }
     
 }
