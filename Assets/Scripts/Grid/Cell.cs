@@ -25,7 +25,7 @@ public class Cell : ICell
     private float traversability;
     private Vector3 norm;
     public Vector3 Norm { get { return norm; } }
-    private float traversability;
+    
     public Cell(Vector2 pos, Vector3 worldPos, ICell.State state) {
         this._pos = pos;
         this._worldPos = worldPos;
@@ -33,7 +33,7 @@ public class Cell : ICell
         this.value = 0;
         this.traversability = 1f;
         this.norm = Vector3.up;
-        this.traversability = 1f;
+        
     }
     public Cell(Vector2 pos, Vector3 worldPos, ICell.State state, Vector3 normal)
     {
