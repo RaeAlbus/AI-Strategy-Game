@@ -13,10 +13,8 @@ public class MoveUnitEvent : AEvent
 
     private CharacterController m_unitCC;
 
-    public MoveUnitEvent(ReferenceContainer<GridUnit> unitContainer, List<ICell> path, float speed)
+    public MoveUnitEvent(ReferenceContainer<GridUnit> unitContainer, List<ICell> path, float speed) : base(true)
     {
-        m_canUndo = true;
-
         m_unitContainer = unitContainer;
         m_path = path;
         m_moveSpeed = speed;
@@ -25,7 +23,12 @@ public class MoveUnitEvent : AEvent
 
     public override IEnumerator Do()
     {
-        m_unitCC = m_unitContainer.Value.gameObject.GetComponent<CharacterController>();
+        // if there isn't a CC on a character ordained to move, we don't care.
+        if (!m_unitContainer.Value.gameObject.TryGetComponent(out m_unitCC))
+        {
+            yield break;
+        }
+
         m_initialPos = m_unitCC.transform.position;
 
         int index = 0;
@@ -49,7 +52,7 @@ public class MoveUnitEvent : AEvent
             yield return new WaitForEndOfFrame();
         }
 
-        var final_pos = m_path[m_path.Count - 1].GetWorldPos() + m_grid.GetCellOffset();
+        var final_pos = m_path[^1].GetWorldPos() + m_grid.GetCellOffset();
         final_pos.y = m_unitCC.transform.position.y;
 
         m_unitCC.transform.position = final_pos;
@@ -57,6 +60,8 @@ public class MoveUnitEvent : AEvent
 
     public override void Undo()
     {
+        if (m_unitCC == null) return;
+
         m_unitCC.transform.position = m_initialPos;
     }
 }

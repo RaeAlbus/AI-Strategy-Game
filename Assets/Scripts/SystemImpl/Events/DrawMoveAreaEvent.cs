@@ -7,11 +7,9 @@ public class DrawMoveAreaEvent : AEvent
     private ReferenceContainer<GridUnit> m_unit;
     private List<ICell> m_outputCells;
 
-    public DrawMoveAreaEvent(ReferenceContainer<GridUnit> unit, List<ICell> output_cells)
+    public DrawMoveAreaEvent(ReferenceContainer<GridUnit> unit, List<ICell> output_cells) : base(true)
     {
         m_unit = unit;
-        m_canUndo = true;
-
         m_outputCells = output_cells;
     }
 
@@ -19,7 +17,7 @@ public class DrawMoveAreaEvent : AEvent
     {
         var cell_pos = m_unit.Value.GetCurrentCell().GetPos();
 
-        var cells = PathingUtils.FloodCellArea(IGrid.Instance, m_unit.Value.GetMove(), (int)cell_pos.x, (int)cell_pos.y);
+        var cells = PathingUtils.FloodCellArea(IGrid.Instance, m_unit.Value.GetMove(), (int)cell_pos.x, (int)cell_pos.y, true, true);
 
         m_outputCells.AddRange(cells);
 

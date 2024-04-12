@@ -100,7 +100,7 @@ public class PathtraceBehaviour : MonoBehaviour
                 var p_cell_pos = prior_cell.GetPos();
                 var cell_pos = cell.GetPos();
 
-                var path = PathingUtils.AStar(m_grid, (int)p_cell_pos.x, (int)p_cell_pos.y, (int)cell_pos.x, (int)cell_pos.y);
+                var path = PathingUtils.AStar(m_grid, (int)p_cell_pos.x, (int)p_cell_pos.y, (int)cell_pos.x, (int)cell_pos.y, m_boundArea);
 
                 if (path.Length == 0) return;
                 

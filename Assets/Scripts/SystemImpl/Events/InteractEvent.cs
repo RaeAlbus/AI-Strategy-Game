@@ -6,7 +6,7 @@ public class InteractEvent : AEvent
 {
     private readonly IUsable m_usable;
 
-    public InteractEvent(IUsable usable)
+    public InteractEvent(IUsable usable) : base(true)
     {
         m_usable = usable;
     }

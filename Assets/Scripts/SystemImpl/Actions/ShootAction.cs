@@ -25,17 +25,17 @@ public class ShootAction : AMovePreviewUnitAction
             // TODO add to queue 
 
             // transfer camera to target
-            new(new SetCameraTargetEvent(target_ref)),
+            new(new SetCameraTargetEvent(() => target_ref.Value.transform.position), logged: false),
 
-            new(new DelayEvent(0.75f)),
+            new(new DelayEvent(0.75f), logged: false),
 
             // damage target
             // this is instantaneous for now, but TODO
-            new(new LambdaEvent(false, () => { target_ref.Value.Damage(); return null; }, null)),
+            new(new LambdaEvent(false, () => { target_ref.Value.Damage(); return null; }, null), logged : false),
 
-            new(new DelayEvent(1f), true),
+            new(new DelayEvent(1f), logged : false),
 
-            new(new DumpAreaEvent())
+            new(new DumpAreaEvent(), logged: false)
 
             // transfer camera?
         };
@@ -50,7 +50,7 @@ public class ShootAction : AMovePreviewUnitAction
         p_associatedPlayer.SelectTargetInArea(cell_area,
             (ICell target) =>
             {
-                var component = GridHelpers.GetComponentAtCell<GridUnit>(target);
+                var component = GridUtils.GetComponentAtCell<GridUnit>(target);
 
                 if (component != null && component.GetAllegiance() != p_associatedUnit.GetAllegiance())
                 {
@@ -66,7 +66,7 @@ public class ShootAction : AMovePreviewUnitAction
 
     protected override bool CanTakeActionPredicate(GridUnit prospective)
     {
-        return m_cellCache.Any((ICell cell) => ExistsAndNotAllied(prospective, GridHelpers.GetComponentAtCell<GridUnit>(cell)));
+        return m_cellCache.Any((ICell cell) => ExistsAndNotAllied(prospective, GridUtils.GetComponentAtCell<GridUnit>(cell)));
     }
 
     private bool ExistsAndNotAllied(GridUnit prospective_unit, GridUnit compared)
