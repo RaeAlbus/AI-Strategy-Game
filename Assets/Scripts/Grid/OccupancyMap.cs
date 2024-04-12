@@ -24,7 +24,7 @@ public class OccupancyMap : IGrid
             UpdateOccupancy();
 
     }
-    private OccupancyMap(TerrainMeshGeneration terrain, float traversableSlopeAngleThreshold = 20, float maxUnitRangeDist = 50, Grid m_data)
+    private OccupancyMap(TerrainMeshGeneration terrain, float traversableSlopeAngleThreshold = 20, float maxUnitRangeDist = 50, Grid m_data=null)
     {
         (width, height) = (terrain.Width, terrain.Depth);
         this.m_data = m_data;
