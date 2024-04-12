@@ -49,7 +49,9 @@ public class CursorBehaviour : MonoBehaviour
     {
         if (!gameObject.activeInHierarchy || !context.performed) return;
 
+        Debug.DrawRay(transform.position, Vector3.up, Color.red, 10f);
         Selected = m_grid.GetCellFromWorldPos(transform.position);
+        Debug.DrawRay(Selected.GetWorldPos(), Vector3.up, Color.green, 10f);
     }
 
     private IEnumerator IECursorUpdate()
