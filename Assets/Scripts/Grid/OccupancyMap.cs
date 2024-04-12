@@ -24,10 +24,20 @@ public class OccupancyMap : IGrid
             UpdateOccupancy();
 
     }
+    private OccupancyMap(TerrainMeshGeneration terrain, float traversableSlopeAngleThreshold = 20, float maxUnitRangeDist = 50, Grid m_data)
+    {
+        (width, height) = (terrain.Width, terrain.Depth);
+        this.m_data = m_data;
+        this.maxUnitRangeDist = maxUnitRangeDist;
+        m_terrainGen = terrain;
+        this.traversableSlopeAngle = traversableSlopeAngleThreshold;
+        
+        UpdateOccupancy();
+    }
 
     public OccupancyMap Copy()
     {
-        return new OccupancyMap(m_terrainGen, traversableSlopeAngle, maxUnitRangeDist);
+        return new OccupancyMap(m_terrainGen, traversableSlopeAngle, maxUnitRangeDist,this.m_data);
     }
 
     public void UpdateOccupancy()
