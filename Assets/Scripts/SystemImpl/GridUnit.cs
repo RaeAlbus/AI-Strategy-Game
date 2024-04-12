@@ -46,6 +46,14 @@ public class GridUnit : MonoBehaviour
 
         transform.position = m_grid.SnapPositionToGrid(transform.position);
         m_currentCell = m_grid.GetCellFromWorldPos(transform.position);
+
+        if (Physics.Raycast(transform.position, Vector3.down, out var hit, 900f))
+        {
+            var pos = transform.position;
+            pos.y = hit.point.y + 1f; // 1f comes from 1/2 capsule height, but im too lazy to get the component.
+            transform.position = pos;
+        }
+
         m_unitActionEntries = new ActionEntry[m_unitActions.Length];
 
         int i = 0;
