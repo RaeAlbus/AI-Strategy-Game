@@ -9,6 +9,7 @@ public class GameController : MonoBehaviour
     // screw good OoD. I'm designing this Slay-the-Spire style.
     [HideInInspector] public EventQueue EventQueue;
     [HideInInspector] public AreaView AreaView;
+    [HideInInspector] public BlackBoardLocal GlobalBlackboard;
 
     [SerializeField] private APlayer[] m_players;
 

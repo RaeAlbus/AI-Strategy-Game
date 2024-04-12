@@ -4,34 +4,29 @@ using UnityEngine;
 
 public class BlackboardComponent : MonoBehaviour
 {
-    public BlackBoardLocal localBlackboard;
+    public BlackBoardLocal myBlackboard;
 
-    // Start is called before the first frame update
-    void Start()
-    {
-        localBlackboard = AIBlackboard.Instance;
-    }
 
     //Creates copy of global blackboard for this AI when it gets signal jammed
-    private void CreateLocalBoard()
+    public void CreateLocalBoard()
     {
-        BlackBoardLocal blackBoardLocal = new BlackBoardLocal(localBlackboard);
+        myBlackboard = GameController.Instance.GlobalBlackboard.Clone();
     }
 
     //Rejoins AI to the global blackboard when its signal is no longer jammed
-    private void EnterGlobalBlackboard()
+    public void EnterGlobalBlackboard()
     {
-        localBlackboard = AIBlackboard.Instance;
+        myBlackboard = GameController.Instance.GlobalBlackboard;
     }
 
     public Vector2 PickDestination(GridUnit gridUnit)
     {
-        return localBlackboard.selectDestination(gridUnit);
+        return myBlackboard.selectDestination(gridUnit);
     }
 
     public void UpdateBlackboard()
     {
-        localBlackboard.UpdateOccupancyForUnits();
+        myBlackboard.UpdateOccupancyForUnits();
     }
     
 }

@@ -2,19 +2,17 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BlackBoardLocal : MonoBehaviour
+public class BlackBoardLocal
 {
-    public OccupancyMap occupancyMap = OccupancyMap.Instance;
-
-    public BlackBoardLocal(OccupancyMap occupancy)
-    {
-        occupancyMap = occupancy;
-    }
+    public OccupancyMap occupancyMap;
 
     public BlackBoardLocal(BlackBoardLocal board)
     {
         occupancyMap = board.occupancyMap;
     }
+
+    // must be a DEEP copy of the occupancy map
+    public BlackBoardLocal Clone() { return null; }
 
     //Updates Occupancy Map for all the AI Enemies
     public void UpdateOccupancyForUnits()
