@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.InteropServices;
+using System.Text;
 using UnityEngine;
 
 public class EventQueue : MonoBehaviour
@@ -9,18 +8,28 @@ public class EventQueue : MonoBehaviour
     public struct EventEntry
     {
         public IEvent Event;
-        public bool WasInstant;
+        public bool PassThrough; // if undone, continue to next?
+        public bool Logged; // track this event in history?
 
-        public EventEntry(IEvent e, bool was_instant)
+        public EventEntry(IEvent e, bool pass_through, bool logged)
         {
             Event = e;
-            WasInstant = was_instant;
+            PassThrough = pass_through;
+            Logged = logged;
+        }
+
+        public EventEntry(IEvent e, bool logged)
+        {
+            Event = e;
+            PassThrough = true;
+            Logged = logged;
         }
 
         public EventEntry(IEvent e)
         {
             Event = e;
-            WasInstant = false;
+            PassThrough = true;
+            Logged = true;
         }
     }
 
@@ -66,37 +75,56 @@ public class EventQueue : MonoBehaviour
 
     public void Undo()
     {
-        if (m_history.Count > 0)
+        if (m_coroutine != null)
+        {
+            StopCoroutine(m_coroutine);
+            m_coroutine = null;
+        }
+
+        // if we have unlogged things backed up (i.e. from an action), clear them out.
+        while (!m_queue[0].Logged)
+        {
+            PopEvent();
+        }
+
+        bool first_pop = true;
+
+        while (m_history.Count > 0)
         {
             var ev = m_history.Pop();
 
             if (ev.Event.CanUndo())
+            {
                 ev.Event.Undo();
 
-            Debug.LogError("SEE TODO!");
+                if (ev.Logged)
+                {
+                    PushToFront(ev);
+                }
 
-            // TODO fix: this doesn't work
-            // it has to re-add the event that was just undone to the front of the queue
-            // meaning it also has to stop and restart the coroutine.
+                if (!first_pop && !ev.PassThrough)
+                {
+                    break;
+                }
 
-            // if the event we undid was instant (i.e. not a "phase," like
-            // drawing an area), undo the next immediately.
-            if (ev.WasInstant)
-                Undo();
+                first_pop = false;
+            }
         }
+
+        m_coroutine = StartCoroutine(IEProcessEvents());
     }
 
-    public void AddToQueue(IEvent e, bool skip_instantly = false)
+    public void AddToQueue(IEvent e, bool pass_through = true, bool logged = true)
     {
-        PushToEnd(new EventEntry(e, skip_instantly));
+        PushToEnd(new EventEntry(e, pass_through, logged));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
     }
 
-    public void AddToFront(IEvent e, bool skip_instantly = false)
+    public void AddToFront(IEvent e, bool pass_through = true)
     {
-        PushToFront(new EventEntry(e, skip_instantly));
+        PushToFront(new EventEntry(e, pass_through));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
@@ -113,7 +141,26 @@ public class EventQueue : MonoBehaviour
         var enumerator = e.Do();
 
         while (enumerator.MoveNext());
+    }
 
-        m_history.Push(new EventEntry(e, true));
+    public void ClearHistory()
+    {
+        m_history.Clear();
+    }
+
+    private void DebugQueue()
+    {
+        var builder = new StringBuilder("Queue: \n");
+
+        foreach (var e in m_queue)
+        {
+            builder
+                .Append(e.Event.GetType())
+                .Append(',')
+                .Append(e.PassThrough)
+                .Append('\n');
+        }
+
+        Debug.Log(builder.ToString());
     }
 }

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class UnitInterfaceToggleEvent : AEvent
@@ -11,10 +10,8 @@ public class UnitInterfaceToggleEvent : AEvent
     private ReferenceContainer<GridUnit> m_unitReference;
     private ReferenceContainer<GridUnit.ActionEntry> m_chosenAction;
 
-    public UnitInterfaceToggleEvent(ReferenceContainer<GridUnit> unitReference, ReferenceContainer<GridUnit.ActionEntry> chosenAction)
+    public UnitInterfaceToggleEvent(ReferenceContainer<GridUnit> unitReference, ReferenceContainer<GridUnit.ActionEntry> chosenAction) : base(true)
     {
-        m_canUndo = true;
-
         m_unitReference = unitReference;
         m_chosenAction = chosenAction;
 
@@ -38,9 +35,7 @@ public class UnitInterfaceToggleEvent : AEvent
 
     public override void Undo()
     {
-        Debug.LogError("TODO!");
-        Debug.Break();
-        // TODO, but this will probably involve enqueuing the same event again to the front of the queue
-        // as well as resetting the current-action 
+        m_chosenAction.Value = null;
+        m_UnitInterface.enabled = false;
     }
 }

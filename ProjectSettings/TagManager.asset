@@ -6,11 +6,12 @@ TagManager:
   tags:
   - UIObject
   - Unit
+  - Placeable
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Units
   - Water
   - UI
   - 

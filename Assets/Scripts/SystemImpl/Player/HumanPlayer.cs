@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +13,7 @@ public class HumanPlayer : APlayer
     private ReferenceContainer<GridUnit.ActionEntry> m_action;
 
     private List<GridUnit> m_hasActedThisTurn;
+    private bool m_canUndo;
 
     protected override void Awake()
     {
@@ -39,29 +38,24 @@ public class HumanPlayer : APlayer
                 ++dead_units;
                 continue;
             }
-
-            // focus camera on cursor
-            p_eventQueue.AddToQueue(new SetCameraTargetEvent(m_cursor.transform));
-
-            // show cursor and select a cell that has an allied unit
-            p_eventQueue.AddToQueue(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate));
-
-            // handle move
-            p_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_freeAction));
-
-            // open UI for unit
-            p_eventQueue.AddToQueue(new UnitInterfaceToggleEvent(m_selectedUnit, m_action));
-
-            // process action chosen
-            p_eventQueue.AddToQueue(new ProcessActionEvent(this, m_selectedUnit, m_action));
         }
 
-        if (dead_units == m_alliedUnits.Count)
+        if (dead_units >= m_alliedUnits.Count)
         {
             Debug.Log("Game Over!");
             return;
+        } else
+        {
+            // if we have someone alive, kick off the "process unit" cycle.
+            ProcessUnit(null);
+            m_canUndo = true;
         }
 
+        p_eventQueue.AddToQueue(new LambdaEvent(false, () =>
+        {
+            m_canUndo = false;
+            return null;
+        }, null));
         p_eventQueue.AddToQueue(new NextTurnEvent());
     }
 
@@ -69,14 +63,15 @@ public class HumanPlayer : APlayer
     {
         if (m_cursor.Selected == null) return false;
 
-        var component = GridHelpers.GetComponentAtCell<GridUnit>(m_cursor.Selected);
+        var component = GridUtils.GetComponentAtCell<GridUnit>(m_cursor.Selected);
 
         if (component != null && component.GetAllegiance() == m_allegiance && !m_hasActedThisTurn.Contains(component))
         {
             m_selectedUnit.Value = component;
-            m_hasActedThisTurn.Add(component); // TODO this is not correct. What happens when they undo?
             return true;
         }
+
+        m_cursor.Selected = null;
 
         return false;
     }
@@ -85,28 +80,69 @@ public class HumanPlayer : APlayer
     // idk if this should be here (or in the GameController). Whatever.
     public void OnBackInput(InputAction.CallbackContext context)
     {
-        if (context.performed)
+        if (m_canUndo && context.canceled)
         {
             p_eventQueue.Undo();
         }
     }
+
+    public override void ProcessUnit(GridUnit unit)
+    {
+        // if processing a new non-null ally, add them
+        if (unit != null && !m_alliedUnits.Contains(unit)) m_alliedUnits.Add(unit);
+
+        // a seq add like this is not needed for regular turn-start stuff, but it is needed
+        // for allies that spawn in during a turn, like turrets. Otherwise, they'd have their
+        // actions pushed to the queue after the NextTurn event, which is incorrect.
+        var event_seq = new List<EventQueue.EventEntry>
+        {
+            new(new ClearHistoryEvent(), pass_through: false, logged: true),
+
+            // focus camera
+            new(new SetCameraTargetEvent(() => m_cursor.transform)),
+            
+            // show cursor and select a cell that has an allied unit
+            new(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate)),
+            
+            // handle move
+            new(new ProcessActionEvent(this, m_selectedUnit, m_freeAction)),
+            // issue comes when you undo a move that was enqueued by an action before all the other action bits
+            // have a chance to run; they dont get un-queued, so they stay there and build up as the action is
+            // processed over and over.
+
+            // open UI for unit
+            new(new UnitInterfaceToggleEvent(m_selectedUnit, m_action), pass_through: false, logged: true),
+            
+            // process action chosen
+            new(new ProcessActionEvent(this, m_selectedUnit, m_action)),
+
+            new(new ClearHistoryEvent(), pass_through: false, logged: true),
+
+            new(new NextAllyEvent(this, m_selectedUnit, m_hasActedThisTurn), false)
+        };
+
+        p_eventQueue.AddSequenceToFront(event_seq);
+    }
+
 
     public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
     {
         var event_seq = new List<EventQueue.EventEntry>
         {
             // draw area
-            new(new DrawAreaEvent(area)),
+            new(new DrawAreaEvent(area), logged: false),
 
             // focus camera
-            new(new SetCameraTargetEvent(m_cursor.transform)),
+            new(new SetCameraTargetEvent(() => m_cursor.transform), logged: false),
 
             // cursor select area
             new(new CursorSelectCellEvent(
                     m_cursor,
-                    () => m_cursor.Selected != null && predicate(m_cursor.Selected) && area.Contains(m_cursor.Selected))),
+                    () => m_cursor.Selected != null && predicate(m_cursor.Selected) 
+                    && (area == null || area.Contains(m_cursor.Selected))), // if there is no constraining area or if we're in it
+                    logged: false), 
 
-            new(new DumpAreaEvent())
+            new(new DumpAreaEvent(), logged: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);
@@ -119,20 +155,39 @@ public class HumanPlayer : APlayer
         var cell_list = new List<ICell>();
         var event_seq = new List<EventQueue.EventEntry>
         {
+            new(new LambdaEvent(true, () => 
+            {
+                cell_list.Clear();
+                out_move_path.Clear();
+                return null;
+            }, () => {
+                cell_list.Clear();
+                out_move_path.Clear();
+            }), logged: false),
+
             // draw the move area for that unit
-            new(new DrawMoveAreaEvent(for_unit, cell_list), true),
+            new(new DrawMoveAreaEvent(for_unit, cell_list), logged: false),
 
             // activate cursor pathtrailing
-            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), true),
+            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), logged: false),
 
             // get move destination
             new(new CursorSelectCellEvent(
                     m_cursor,
-                    () => m_cursor.Selected != null && cell_list.Contains(m_cursor.Selected) && GridHelpers.GetComponentAtCell<GridUnit>(m_cursor.Selected) == null,
-                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath()))),
+                    () => {
+                        if (m_cursor.Selected == null) return false;
+
+                        var at_dest = GridUtils.GetComponentAtCell<GridUnit>(m_cursor.Selected);
+
+                        return
+                            cell_list.Contains(m_cursor.Selected)
+                            && (at_dest == null || at_dest.Equals(for_unit));
+                    },
+                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath())), 
+                logged : false),
 
             // untoggle pathtrailing
-            new(new PathtraceToggleEvent(false, m_cursor.gameObject), true)
+            new(new PathtraceToggleEvent(false, m_cursor.gameObject), logged: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);

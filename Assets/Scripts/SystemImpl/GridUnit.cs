@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class GridUnit : MonoBehaviour
 {
@@ -21,6 +22,8 @@ public class GridUnit : MonoBehaviour
 
         public static implicit operator ActionEntry(AUnitAction a) => new(a.GetMaxActionResources(), a.GetActionName(), a);
     }
+
+    [SerializeField] private UnityEvent<ICell> OnUnitDeath;
 
     [SerializeField] private int m_maxHP = 1; // max hp
     [SerializeField] private int m_hp; // current hp
@@ -59,6 +62,7 @@ public class GridUnit : MonoBehaviour
 
         if (m_hp <= 0)
         {
+            OnUnitDeath?.Invoke(m_currentCell);
             Destroy(gameObject);
         } 
     }
@@ -85,4 +89,11 @@ public class GridUnit : MonoBehaviour
     }
 
     public ActionEntry[] GetUnitActions() => m_unitActionEntries;
+
+    //TEMP
+    
+    public override string ToString()
+    {
+        return gameObject.name;
+    }
 }

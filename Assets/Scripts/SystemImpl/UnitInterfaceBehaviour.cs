@@ -59,6 +59,8 @@ public class UnitInterfaceBehaviour : MonoBehaviour
             entry.action_name.text = action.Name;
             entry.resource_name.text = action.ResourcesLeft.ToString();
         }
+
+        UIUpdate(Vector2.zero);
     }
 
     public GridUnit.ActionEntry GetAction() => m_choice;
@@ -69,29 +71,34 @@ public class UnitInterfaceBehaviour : MonoBehaviour
         {
             var vec = context.ReadValue<Vector2>();
 
-            if (vec.y != 0)
-            {
-                m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Normal;
-                m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Normal;
-
-                m_entries[m_choiceIndex].action_name.color = Color.black;
-                m_entries[m_choiceIndex].resource_name.color = Color.black;
-
-                m_choices[m_choiceIndex].Behavior.TogglePreviewForUnit(m_currentUnit, false);
-            }
-
-            m_choiceIndex = Mathf.Clamp(m_choiceIndex - (int)vec.y, 0, m_entries.Count - 1);
-
-            m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Bold;
-            m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Bold;
-
-            Color to_color = !m_choices[m_choiceIndex].Behavior.CanTakeAction(m_currentUnit) ? Color.red : Color.black;
-
-            m_entries[m_choiceIndex].action_name.color = to_color;
-            m_entries[m_choiceIndex].resource_name.color = to_color;
-
-            m_choices[m_choiceIndex].Behavior.TogglePreviewForUnit(m_currentUnit, true);
+            UIUpdate(vec);
         }
+    }
+
+    private void UIUpdate(Vector2 vec)
+    {
+        if (vec.y != 0)
+        {
+            m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Normal;
+            m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Normal;
+
+            m_entries[m_choiceIndex].action_name.color = Color.black;
+            m_entries[m_choiceIndex].resource_name.color = Color.black;
+
+            m_choices[m_choiceIndex].Behavior.TogglePreviewForUnit(m_currentUnit, false);
+        }
+
+        m_choiceIndex = Mathf.Clamp(m_choiceIndex - (int)vec.y, 0, m_entries.Count - 1);
+
+        m_entries[m_choiceIndex].action_name.fontStyle = FontStyles.Bold;
+        m_entries[m_choiceIndex].resource_name.fontStyle = FontStyles.Bold;
+
+        Color to_color = !m_choices[m_choiceIndex].Behavior.CanTakeAction(m_currentUnit) ? Color.red : Color.black;
+
+        m_entries[m_choiceIndex].action_name.color = to_color;
+        m_entries[m_choiceIndex].resource_name.color = to_color;
+
+        m_choices[m_choiceIndex].Behavior.TogglePreviewForUnit(m_currentUnit, true);
     }
 
     public void OnUISelectInput(InputAction.CallbackContext context)
