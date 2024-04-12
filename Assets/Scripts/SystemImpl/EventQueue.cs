@@ -1,39 +1,35 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class EventQueue : MonoBehaviour
 {
     public struct EventEntry
     {
         public IEvent Event;
-        public bool PassThrough;
-        public bool Requeue;
+        public bool PassThrough; // if undone, continue to next?
+        public bool Logged; // track this event in history?
 
-        public EventEntry(IEvent e, bool pass_through, bool requeue)
+        public EventEntry(IEvent e, bool pass_through, bool logged)
         {
             Event = e;
             PassThrough = pass_through;
-            Requeue = requeue;
+            Logged = logged;
         }
 
-        public EventEntry(IEvent e, bool requeue)
+        public EventEntry(IEvent e, bool logged)
         {
             Event = e;
             PassThrough = true;
-            Requeue = requeue;
+            Logged = logged;
         }
 
         public EventEntry(IEvent e)
         {
             Event = e;
             PassThrough = true;
-            Requeue = true;
+            Logged = true;
         }
     }
 
@@ -67,13 +63,10 @@ public class EventQueue : MonoBehaviour
 
     private IEnumerator IEProcessEvents()
     {
-        Debug.Log("Starting with " + m_queue[0].Event.GetType());
-
         while (m_queue.Count > 0)
         {
             var ev = PopEvent();
 
-            Debug.Log("Popped " + ev.Event.GetType());
             m_history.Push(ev);
 
             yield return ev.Event.Do();
@@ -82,15 +75,17 @@ public class EventQueue : MonoBehaviour
 
     public void Undo()
     {
-        Debug.LogWarning("New Undo");
-
         if (m_coroutine != null)
         {
             StopCoroutine(m_coroutine);
             m_coroutine = null;
         }
 
-        DebugQueue();
+        // if we have unlogged things backed up (i.e. from an action), clear them out.
+        while (!m_queue[0].Logged)
+        {
+            PopEvent();
+        }
 
         bool first_pop = true;
 
@@ -98,18 +93,12 @@ public class EventQueue : MonoBehaviour
         {
             var ev = m_history.Pop();
 
-            /*if (!first_pop && !ev.PassThrough)
-            {
-                break;
-            */
-
             if (ev.Event.CanUndo())
             {
                 ev.Event.Undo();
 
-                if (ev.Requeue)
+                if (ev.Logged)
                 {
-                    Debug.LogWarning("Requeued " + ev.Event.GetType());
                     PushToFront(ev);
                 }
 
@@ -125,9 +114,9 @@ public class EventQueue : MonoBehaviour
         m_coroutine = StartCoroutine(IEProcessEvents());
     }
 
-    public void AddToQueue(IEvent e, bool pass_through = true, bool requeue = true)
+    public void AddToQueue(IEvent e, bool pass_through = true, bool logged = true)
     {
-        PushToEnd(new EventEntry(e, pass_through, requeue));
+        PushToEnd(new EventEntry(e, pass_through, logged));
 
         // funky operator that's basically just "if null do this"
         m_coroutine ??= StartCoroutine(IEProcessEvents());
@@ -152,8 +141,6 @@ public class EventQueue : MonoBehaviour
         var enumerator = e.Do();
 
         while (enumerator.MoveNext());
-
-        m_history.Push(new EventEntry(e, requeue: false));
     }
 
     public void ClearHistory()

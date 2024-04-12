@@ -35,10 +35,6 @@ public class UnitInterfaceToggleEvent : AEvent
 
     public override void Undo()
     {
-        //Debug.LogError("TODO!");
-        //Debug.Break();
-        // TODO, but this will probably involve enqueuing the same event again to the front of the queue
-        // as well as resetting the current-action 
         m_chosenAction.Value = null;
         m_UnitInterface.enabled = false;
     }

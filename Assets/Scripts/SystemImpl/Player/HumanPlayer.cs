@@ -71,6 +71,8 @@ public class HumanPlayer : APlayer
             return true;
         }
 
+        m_cursor.Selected = null;
+
         return false;
     }
 
@@ -94,7 +96,7 @@ public class HumanPlayer : APlayer
         // actions pushed to the queue after the NextTurn event, which is incorrect.
         var event_seq = new List<EventQueue.EventEntry>
         {
-            new(new ClearHistoryEvent(), pass_through: false, requeue: true),
+            new(new ClearHistoryEvent(), pass_through: false, logged: true),
 
             // focus camera
             new(new SetCameraTargetEvent(() => m_cursor.transform)),
@@ -103,15 +105,18 @@ public class HumanPlayer : APlayer
             new(new CursorSelectCellEvent(m_cursor, IsAllySelectedPredicate)),
             
             // handle move
-            new(new ProcessActionEvent(this, m_selectedUnit, m_freeAction), pass_through: false, requeue: true),
-            
+            new(new ProcessActionEvent(this, m_selectedUnit, m_freeAction)),
+            // issue comes when you undo a move that was enqueued by an action before all the other action bits
+            // have a chance to run; they dont get un-queued, so they stay there and build up as the action is
+            // processed over and over.
+
             // open UI for unit
-            new(new UnitInterfaceToggleEvent(m_selectedUnit, m_action)),
+            new(new UnitInterfaceToggleEvent(m_selectedUnit, m_action), pass_through: false, logged: true),
             
             // process action chosen
             new(new ProcessActionEvent(this, m_selectedUnit, m_action)),
 
-            new(new ClearHistoryEvent(), pass_through: false, requeue: true),
+            new(new ClearHistoryEvent(), pass_through: false, logged: true),
 
             new(new NextAllyEvent(this, m_selectedUnit, m_hasActedThisTurn), false)
         };
@@ -125,19 +130,19 @@ public class HumanPlayer : APlayer
         var event_seq = new List<EventQueue.EventEntry>
         {
             // draw area
-            new(new DrawAreaEvent(area), requeue: false),
+            new(new DrawAreaEvent(area), logged: false),
 
             // focus camera
-            new(new SetCameraTargetEvent(() => m_cursor.transform), requeue: false),
+            new(new SetCameraTargetEvent(() => m_cursor.transform), logged: false),
 
             // cursor select area
             new(new CursorSelectCellEvent(
                     m_cursor,
                     () => m_cursor.Selected != null && predicate(m_cursor.Selected) 
                     && (area == null || area.Contains(m_cursor.Selected))), // if there is no constraining area or if we're in it
-                    requeue: false), 
+                    logged: false), 
 
-            new(new DumpAreaEvent(), requeue: false)
+            new(new DumpAreaEvent(), logged: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);
@@ -158,13 +163,13 @@ public class HumanPlayer : APlayer
             }, () => {
                 cell_list.Clear();
                 out_move_path.Clear();
-            }), requeue: false),
+            }), logged: false),
 
             // draw the move area for that unit
-            new(new DrawMoveAreaEvent(for_unit, cell_list), requeue: false),
+            new(new DrawMoveAreaEvent(for_unit, cell_list), logged: false),
 
             // activate cursor pathtrailing
-            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), requeue: false),
+            new(new PathtraceToggleEvent(true, m_cursor.gameObject, cell_list), logged: false),
 
             // get move destination
             new(new CursorSelectCellEvent(
@@ -178,10 +183,11 @@ public class HumanPlayer : APlayer
                             cell_list.Contains(m_cursor.Selected)
                             && (at_dest == null || at_dest.Equals(for_unit));
                     },
-                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath())), requeue : false),
+                    () => out_move_path.AddRange(m_cursor.GetComponent<PathtraceBehaviour>().GetPath())), 
+                logged : false),
 
             // untoggle pathtrailing
-            new(new PathtraceToggleEvent(false, m_cursor.gameObject), requeue: false)
+            new(new PathtraceToggleEvent(false, m_cursor.gameObject), logged: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);

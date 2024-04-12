@@ -11,7 +11,7 @@ public class TurretScript : APlaceable
 
     public override void PlacedBy(IPlayer player)
     {
-        player.ProcessUnit(m_unitRep);
+        //player.ProcessUnit(m_unitRep);
         m_cell = m_grid.GetCellFromWorldPos(transform.position);
     }
 

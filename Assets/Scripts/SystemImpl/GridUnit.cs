@@ -89,4 +89,11 @@ public class GridUnit : MonoBehaviour
     }
 
     public ActionEntry[] GetUnitActions() => m_unitActionEntries;
+
+    //TEMP
+    
+    public override string ToString()
+    {
+        return gameObject.name;
+    }
 }

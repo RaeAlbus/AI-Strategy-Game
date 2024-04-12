@@ -7,8 +7,6 @@ public class ProcessActionEvent : AEvent
     private ReferenceContainer<GridUnit> m_unitContainer;
     private ReferenceContainer<GridUnit.ActionEntry> m_actionContainer;
 
-    private bool m_wasUndone;
-
     public ProcessActionEvent(IPlayer player, ReferenceContainer<GridUnit> unit_container, ReferenceContainer<GridUnit.ActionEntry> action_container) : base(true)
     {
         m_associatedPlayer = player;
@@ -21,8 +19,6 @@ public class ProcessActionEvent : AEvent
         m_actionContainer.Value.Behavior.SetPlayer(m_associatedPlayer);
         m_actionContainer.Value.Behavior.SetUnit(m_unitContainer.Value);
 
-        // m_unitContainer.Value.DecrementActions();
-
         --m_actionContainer.Value.ResourcesLeft;
 
         yield return m_actionContainer.Value.Behavior.ActionEnumeration();
@@ -30,7 +26,6 @@ public class ProcessActionEvent : AEvent
 
     public override void Undo()
     {
-        m_wasUndone = true;
         ++m_actionContainer.Value.ResourcesLeft;
     }
 }

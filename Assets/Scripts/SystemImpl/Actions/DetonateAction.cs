@@ -18,15 +18,15 @@ public class DetonateAction : AUnitAction
         var event_list = new List<EventQueue.EventEntry>
         {
             // follow target
-            new(new SetCameraTargetEvent(() => cell_ref.Value.GetWorldPos()), requeue: false),
+            new(new SetCameraTargetEvent(() => cell_ref.Value.GetWorldPos()), logged: false),
 
-            new(new DelayEvent(.5f), requeue: false),
+            new(new DelayEvent(.5f), logged: false),
 
             // do detonation
-            new(new DetonateEvent(cell_ref), requeue: false),
+            new(new DetonateEvent(cell_ref), logged: false),
 
             // wait a mo'
-            new(new DelayEvent(2f), requeue: false)
+            new(new DelayEvent(2f), logged: false)
         };
 
         // see ShootAction for why these are in this order
