@@ -46,7 +46,7 @@ public class Grid : IGrid
                 worldPos = new Vector3(worldPos.x, height, worldPos.z);
                 Vector3 norm = mesh.GetComponent<MeshFilter>().sharedMesh.normals[index];
                 ICell.State state = DetermineStateBasedOnNormal(norm,degreesThreshhold); // Placeholder for your state determination logic
-                ICell cell = new Cell(cellPos, worldPos, state);
+                ICell cell = new Cell(cellPos, worldPos, state,norm);
                 cellMapping[cellPos] = cell;
                 index++;
             }

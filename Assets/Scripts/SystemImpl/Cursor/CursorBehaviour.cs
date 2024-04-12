@@ -61,9 +61,15 @@ public class CursorBehaviour : MonoBehaviour
             yield return new WaitForSeconds(m_updateDur);
 
             var n_pos = transform.position + new Vector3(m_moveDir.x * cell_scale, 0f, m_moveDir.y * cell_scale);
-
-            if (m_grid.GetCellFromWorldPos(n_pos) != null)
+            ICell cell;
+            if ((cell = m_grid.GetCellFromWorldPos(n_pos)) != null)
+            {
                 transform.position = m_grid.SnapPositionToGrid(n_pos);
+                Vector3 normal = ((Cell)cell).Norm;
+                transform.up = normal;
+                transform.position += Vector3.up * (cell.GetWorldPos().y - transform.position.y);
+            }
+                
         }
     }
 }
