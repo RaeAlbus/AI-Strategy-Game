@@ -9,25 +9,27 @@ public class OccupancyMap : IGrid
     private int width, height;
     private Grid m_data;
     private float maxUnitRangeDist;
+    private TerrainMeshGeneration m_terrainGen;
+    private float traversableSlopeAngle;
 
     // Write a constructor that takes an IGrid as a parameter and sets its own size off of the grid's size
     public OccupancyMap(TerrainMeshGeneration terrain,float traversableSlopeAngleThreshold=20,float maxUnitRangeDist = 50,bool teamMode=false)
     {
         (width, height) = (terrain.Width, terrain.Depth);
-        for(int x= 0; x < width; x++)
-        {
-            for(int y= 0; y < height; y++)
-            {
-                Debug.Log("Loaded Height:" + terrain.GetHeight(new Vector3(x, 0, y)));
-            }
-        }
         m_data = new Grid(width, height, terrain,traversableSlopeAngleThreshold);
         this.maxUnitRangeDist = maxUnitRangeDist;
+        m_terrainGen = terrain;
+        this.traversableSlopeAngle = traversableSlopeAngleThreshold;
         if (!teamMode)
             UpdateOccupancy();
-        else
-            UpdateTeamOccupancy();
+
     }
+
+    public OccupancyMap Copy()
+    {
+        return new OccupancyMap(m_terrainGen, traversableSlopeAngle, maxUnitRangeDist);
+    }
+
     public void UpdateOccupancy()
     {
         List<KeyValuePair<Vector2Int, ICell>> updates = new List<KeyValuePair<Vector2Int, ICell>>();
