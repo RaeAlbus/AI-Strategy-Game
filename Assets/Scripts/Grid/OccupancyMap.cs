@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class OccupancyMap : IGrid
 {
-
+    public static OccupancyMap Instance;
     private int width, height;
     private Grid m_data;
     private float maxUnitRangeDist;

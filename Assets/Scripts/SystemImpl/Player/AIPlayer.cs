@@ -29,6 +29,8 @@ public class AIPlayer : APlayer
             p_eventQueue.AddToQueue(new DelayEvent(0.75f));
 
             p_eventQueue.AddToQueue(new ProcessActionEvent(this, unit, valid_actions[UnityEngine.Random.Range(0, valid_actions.Count)]));
+
+            p_eventQueue.AddToQueue(new UpdateOccupancyMapEvent(unit));
         }
 
         p_eventQueue.AddToQueue(new NextTurnEvent());
@@ -65,7 +67,7 @@ public class AIPlayer : APlayer
         var start_cell = for_unit.GetCurrentCell();
         var sc_pos = start_cell.GetPos();
 
-        AIBlackboard currentBoard = GetComponent<BlackboardComponent>().localBlackboard;
+        //AIBlackboard currentBoard = GetComponent<BlackboardComponent>().localBlackboard;
 
         ICell dest_cell;
         do
