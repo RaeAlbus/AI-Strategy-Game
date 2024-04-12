@@ -12,28 +12,31 @@ public class AIPlayer : APlayer
         {
             if (unit == null) continue;
 
-            p_eventQueue.AddToQueue(new SetCameraTargetEvent(unit));
-
-            var unit_actions = unit.GetUnitActions();
-
-            var valid_actions = new List<GridUnit.ActionEntry>();
-
-            for (int i = 0; i < unit_actions.Length; ++i)
-            {
-                if (unit_actions[i].Behavior.CanTakeAction(unit))
-                {
-                    valid_actions.Add(unit_actions[i]);
-                }
-            }
-
-            p_eventQueue.AddToQueue(new DelayEvent(0.75f));
-
-            p_eventQueue.AddToQueue(new ProcessActionEvent(this, unit, valid_actions[UnityEngine.Random.Range(0, valid_actions.Count)]));
-
-            p_eventQueue.AddToQueue(new UpdateOccupancyMapEvent(unit));
+            ProcessUnit(unit);
         }
 
         p_eventQueue.AddToQueue(new NextTurnEvent());
+    }
+
+    public override void ProcessUnit(GridUnit unit)
+    {
+        p_eventQueue.AddToQueue(new SetCameraTargetEvent(() => unit.transform.position));
+
+        var unit_actions = unit.GetUnitActions();
+
+        var valid_actions = new List<GridUnit.ActionEntry>();
+
+        for (int i = 0; i < unit_actions.Length; ++i)
+        {
+            if (unit_actions[i].Behavior.CanTakeAction(unit))
+            {
+                valid_actions.Add(unit_actions[i]);
+            }
+        }
+
+        p_eventQueue.AddToQueue(new DelayEvent(0.75f));
+
+        p_eventQueue.AddToQueue(new ProcessActionEvent(this, unit, valid_actions[UnityEngine.Random.Range(0, valid_actions.Count)]));
     }
 
     public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)

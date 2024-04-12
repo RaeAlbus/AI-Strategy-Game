@@ -9,9 +9,8 @@ public class CursorSelectCellEvent : AEvent
     private readonly Action m_OnCompleted;
     private readonly Func<bool> m_Predicate;
 
-    public CursorSelectCellEvent(CursorBehaviour cursor, Func<bool> predicate, Action on_completion = null)
+    public CursorSelectCellEvent(CursorBehaviour cursor, Func<bool> predicate, Action on_completion = null) : base(true)
     {
-        m_canUndo = true;
         m_cursor = cursor;
         m_cursor.Selected = null;
 
@@ -30,5 +29,9 @@ public class CursorSelectCellEvent : AEvent
         m_OnCompleted?.Invoke();
     }
 
-    public override void Undo() => m_cursor.Selected = null;
+    public override void Undo()
+    {
+        m_cursor.Selected = null;
+        m_cursor.gameObject.SetActive(false);
+    }
 }

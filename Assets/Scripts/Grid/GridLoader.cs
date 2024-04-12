@@ -13,6 +13,7 @@ public class GridLoader : MonoBehaviour
 
     private OccupancyMap occupancyMap;
     public OccupancyMap OccupancyMap { get { return occupancyMap; } }
+
     
     private MeshRenderer meshRenderer;
 
@@ -45,8 +46,12 @@ public class GridLoader : MonoBehaviour
     }
     private void Update()
     {
-        if(Input.GetKeyDown(KeyCode.Space))
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
             occupancyMap.UpdateOccupancy();
+        }
+            
+     
     }
 
     private void OnDrawGizmosSelected()
@@ -80,4 +85,6 @@ public class GridLoader : MonoBehaviour
             Gizmos.DrawSphere(cell.Value.GetWorldPos(), 0.5f);
         }
     }
+
+ 
 }

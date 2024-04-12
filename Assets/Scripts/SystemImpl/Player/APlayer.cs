@@ -33,6 +33,7 @@ public abstract class APlayer : MonoBehaviour, IPlayer
     public int GetAllegiance() => m_allegiance;
 
     public abstract void OnTurnStart();
+    public abstract void ProcessUnit(GridUnit unit);
     public abstract void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate);
     public abstract void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path);
 }

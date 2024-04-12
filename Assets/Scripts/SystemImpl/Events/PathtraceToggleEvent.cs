@@ -10,9 +10,8 @@ public class PathtraceToggleEvent : AEvent
     private readonly bool m_state;
 
 
-    public PathtraceToggleEvent(bool state, GameObject pathtrace_owner, List<ICell> bound_area = null)
+    public PathtraceToggleEvent(bool state, GameObject pathtrace_owner, List<ICell> bound_area = null) : base(true)
     {
-        m_canUndo = true;
         m_state = state;
         
         if (m_Pathtrace == null || m_PathtraceInstanceID != pathtrace_owner.GetInstanceID())

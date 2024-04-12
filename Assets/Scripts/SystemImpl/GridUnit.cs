@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class GridUnit : MonoBehaviour
 {
@@ -22,6 +23,8 @@ public class GridUnit : MonoBehaviour
         public static implicit operator ActionEntry(AUnitAction a) => new(a.GetMaxActionResources(), a.GetActionName(), a);
     }
 
+    [SerializeField] private UnityEvent<ICell> OnUnitDeath;
+
     [SerializeField] private int m_maxHP = 1; // max hp
     [SerializeField] private int m_hp; // current hp
     [Space(10)]
@@ -43,6 +46,14 @@ public class GridUnit : MonoBehaviour
 
         transform.position = m_grid.SnapPositionToGrid(transform.position);
         m_currentCell = m_grid.GetCellFromWorldPos(transform.position);
+
+        if (Physics.Raycast(transform.position, Vector3.down, out var hit, 900f))
+        {
+            var pos = transform.position;
+            pos.y = hit.point.y + 1f; // 1f comes from 1/2 capsule height, but im too lazy to get the component.
+            transform.position = pos;
+        }
+
         m_unitActionEntries = new ActionEntry[m_unitActions.Length];
 
         int i = 0;
@@ -59,6 +70,7 @@ public class GridUnit : MonoBehaviour
 
         if (m_hp <= 0)
         {
+            OnUnitDeath?.Invoke(m_currentCell);
             Destroy(gameObject);
         } 
     }
@@ -85,4 +97,11 @@ public class GridUnit : MonoBehaviour
     }
 
     public ActionEntry[] GetUnitActions() => m_unitActionEntries;
+
+    //TEMP
+    
+    public override string ToString()
+    {
+        return gameObject.name;
+    }
 }
