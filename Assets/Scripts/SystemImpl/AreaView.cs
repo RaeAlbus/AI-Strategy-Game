@@ -45,13 +45,22 @@ public class AreaView : MonoBehaviour
         if (cells == null || cells.Count <= 0) return;
 
         Vector3 center_offset = m_grid.GetCellOffset();
-
         foreach (ICell cell in cells)
         {
+            Vector3 pos = cell.GetWorldPos();
+            Vector2 gridPos = cell.GetPos();
             var tile = GameObject.Instantiate(m_tile, transform);
-            tile.transform.position = cell.GetWorldPos() + center_offset;
+            tile.transform.position = pos + center_offset;
             tile.transform.localScale *= m_grid.GetCellScale();
+
+            Vector3 normal = ((Cell)cell).Norm;
+            tile.transform.up = normal;
         }
+    }
+    private float GetHeightAtPosition(Vector2 position)
+    {
+        ICell cell = m_grid.GetCellFromPos(position);
+        return cell.GetWorldPos().y;  
     }
 
     public void DumpArea() => DrawArea(null);

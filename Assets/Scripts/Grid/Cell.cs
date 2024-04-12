@@ -17,11 +17,22 @@ public class Cell : ICell
     private Vector3 _worldPos;
     private ICell.State _state;
     private float value;
+    private Vector3 norm;
+    public Vector3 Norm { get { return norm; } }
     public Cell(Vector2 pos, Vector3 worldPos, ICell.State state) {
         this._pos = pos;
         this._worldPos = worldPos;
         this._state = state;
         this.value = 0;
+        this.norm = Vector3.up;
+    }
+    public Cell(Vector2 pos, Vector3 worldPos, ICell.State state, Vector3 normal)
+    {
+        this._pos = pos;
+        this._worldPos = worldPos;
+        this._state = state;
+        this.value = 0;
+        this.norm = normal;
     }
     public Vector2 GetPos()
     {
