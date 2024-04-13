@@ -6,6 +6,10 @@ public class BlackboardComponent : MonoBehaviour
 {
     public BlackBoardLocal myBlackboard;
 
+    private void Start()
+    {
+        myBlackboard = GameController.Instance.GlobalBlackboard;
+    }
 
     //Creates copy of global blackboard for this AI when it gets signal jammed
     public void CreateLocalBoard()

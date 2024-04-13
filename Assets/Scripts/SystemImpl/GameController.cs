@@ -23,6 +23,7 @@ public class GameController : MonoBehaviour
 
         EventQueue = GetComponent<EventQueue>();
         AreaView = GetComponent<AreaView>();
+        //GlobalBlackboard = new BlackBoardLocal(OccupancyMap.Instance);
     }
 
     private void Start()

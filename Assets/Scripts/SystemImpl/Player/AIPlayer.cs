@@ -37,6 +37,8 @@ public class AIPlayer : APlayer
         p_eventQueue.AddToQueue(new DelayEvent(0.75f));
 
         p_eventQueue.AddToQueue(new ProcessActionEvent(this, unit, valid_actions[UnityEngine.Random.Range(0, valid_actions.Count)]));
+
+        p_eventQueue.AddToQueue(new UpdateOccupancyMapEvent(unit));
     }
 
     public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
@@ -75,7 +77,13 @@ public class AIPlayer : APlayer
         //    dest_cell = cells[UnityEngine.Random.Range(0, cells.Count)];
         //} while (dest_cell != null && GridHelpers.GetComponentAtCell<GridUnit>(dest_cell));
 
-        var dest_pos = for_unit.gameObject.GetComponent<BlackboardComponent>().myBlackboard.selectDestination(for_unit);//dest_cell.GetPos();
+        BlackboardComponent bc = for_unit.gameObject.GetComponent<BlackboardComponent>();
+
+        BlackBoardLocal lb = bc.myBlackboard;
+
+        print(lb);
+
+        var dest_pos = lb.selectDestination(for_unit);
 
         out_move_path.Add(start_cell);
         out_move_path.AddRange(PathingUtils.AStar(IGrid.Instance, (int)sc_pos.x, (int)sc_pos.y, (int)dest_pos.x, (int)dest_pos.y));

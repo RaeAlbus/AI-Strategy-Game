@@ -36,6 +36,7 @@ public class GridLoader : MonoBehaviour
         meshRenderer = terrain.gameObject.GetComponent<MeshRenderer>();
         IGrid.Instance = virtualGrid;
         OccupancyMap.Instance = occupancyMap;
+        GameController.Instance.GlobalBlackboard = new BlackBoardLocal(OccupancyMap.Instance);
         print("Loaded grid of size:" + terrain.shape.x + "," + terrain.shape.y);
     }
     // Start is called before the first frame update

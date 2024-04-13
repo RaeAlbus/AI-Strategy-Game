@@ -9,9 +9,8 @@ public class UpdateOccupancyMapEvent : AEvent
     private BlackboardComponent blackboardComponent;
     private Vector3 m_initialPos;
 
-    public UpdateOccupancyMapEvent(ReferenceContainer<GridUnit> unit)
+    public UpdateOccupancyMapEvent(ReferenceContainer<GridUnit> unit) : base(false)
     {
-        m_canUndo = false;
         m_unitContainer = unit;
     }
 

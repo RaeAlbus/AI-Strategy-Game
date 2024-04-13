@@ -4,13 +4,6 @@ using UnityEngine;
 
 public class JammerScript : APlaceable
 {
-    // DELETE THIS
-    private class EnemyAIStub : MonoBehaviour 
-    { 
-        public void OnEnter() { Debug.Log("entered"); }
-        public void OnExit() { Debug.Log("exited"); }
-    }
-
     [SerializeField] private int m_range = 5;
 
     public override void PlacedBy(IPlayer player)
@@ -39,17 +32,17 @@ public class JammerScript : APlaceable
 
     public void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Unit") && other.TryGetComponent<EnemyAIStub>(out var component))
+        if (other.CompareTag("Unit") && other.TryGetComponent<BlackboardComponent>(out var component))
         {
-            component.OnEnter();
+            component.CreateLocalBoard();
         }
     }
 
     public void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Unit") && other.TryGetComponent<EnemyAIStub>(out var component))
+        if (other.CompareTag("Unit") && other.TryGetComponent<BlackboardComponent>(out var component))
         {
-            component.OnExit();
+            component.EnterGlobalBlackboard();
         }
     }
 }

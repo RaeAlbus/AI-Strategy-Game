@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4636898834851642240}
   - component: {fileID: 6304512361689663207}
   - component: {fileID: 1499832729821400522}
+  - component: {fileID: 6237397885847714596}
   m_Layer: 3
   m_Name: EnemyUnit
   m_TagString: Unit
@@ -133,3 +134,15 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6237397885847714596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7632068960712012926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b230fb069cc54600a9b5942e3516fca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

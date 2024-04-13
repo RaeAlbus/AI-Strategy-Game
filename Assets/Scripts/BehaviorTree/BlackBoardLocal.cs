@@ -11,6 +11,11 @@ public class BlackBoardLocal
         occupancyMap = board.occupancyMap;
     }
 
+    public BlackBoardLocal(OccupancyMap occupancyMap)
+    {
+        this.occupancyMap = occupancyMap;
+    }
+
     // must be a DEEP copy of the occupancy map
     public BlackBoardLocal Clone() { return null; }
 
@@ -27,7 +32,7 @@ public class BlackBoardLocal
         int moveRange = gridUnit.GetMove();
 
         // Define the radius for flood fill (larger than movement range to find points of interest)
-        int floodRadius = moveRange * 2;
+        int floodRadius = moveRange * 3;
 
         // Get a list of cells within the flood radius
         var cells = PathingUtils.FloodCellArea(IGrid.Instance, floodRadius, (int)cellPos.x, (int)cellPos.y);
@@ -85,4 +90,6 @@ public class BlackBoardLocal
 
         return closestPos;
     }
+
+    
 }
