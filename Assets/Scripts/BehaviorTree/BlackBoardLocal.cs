@@ -5,20 +5,18 @@ using UnityEngine;
 public class BlackBoardLocal
 {
     public OccupancyMap occupancyMap;
+    private AnimationCurve curve;
 
+    public BlackBoardLocal(BlackBoardLocal board, AnimationCurve curve) : this(board.occupancyMap, curve) { }
 
-    public BlackBoardLocal(BlackBoardLocal board)
-    {
-        occupancyMap = board.occupancyMap;
-    }
-
-    public BlackBoardLocal(OccupancyMap occupancyMap)
+    public BlackBoardLocal(OccupancyMap occupancyMap, AnimationCurve curve)
     {
         this.occupancyMap = occupancyMap;
+        this.curve = curve;
     }
 
     // must be a DEEP copy of the occupancy map
-    public BlackBoardLocal Clone() { return new BlackBoardLocal(occupancyMap.CloneOccupancyMap()); }
+    public BlackBoardLocal Clone() { return new BlackBoardLocal(occupancyMap.CloneOccupancyMap(), this.curve); }
 
     //Updates Occupancy Map for all the AI Enemies
     public void UpdateOccupancyForUnits()
@@ -42,26 +40,28 @@ public class BlackBoardLocal
         ICell destCell = null;
         Vector2 destPos = Vector2.zero;
         //Note, allies are negative values on the occupancy map, so we want to look for the most negative value to go to
-        float maxInterest = 0;
 
-        // Find most interesting cell in flood range 
-        foreach (var kvp in cells)
+        float mostInteresting = float.MaxValue;
+
+        var scale = occupancyMap.GetGridSize().x;
+
+        float normalizationScale = occupancyMap.GetCellScale() * scale;
+
+        normalizationScale = Mathf.Sqrt(Mathf.Pow(normalizationScale, 2) + Mathf.Pow(normalizationScale, 2));
+
+        foreach (var cell in cells)
         {
-            // Skip cells with units on them
-            if (GridUtils.GetComponentAtCell<GridUnit>(kvp) != null)
-            {
-                continue;
-            }
 
             // Calculate interest level based on occupancy map value
-            float interest = occupancyMap.GetCellFromPos(kvp.GetPos()).GetValue();
+            float normalizedDistance = Vector2.Distance(cellPos, cell.GetPos()) / normalizationScale;
+            float interestWeight = occupancyMap.GetCellFromPos(cell.GetPos()).GetValue() +(1 - curve.Evaluate(normalizedDistance));
 
             // Check if the cell is more interesting
-            if (interest < maxInterest)
+            if (interestWeight < mostInteresting)
             {
-                maxInterest = interest;
-                destCell = kvp;
-                destPos = kvp.GetPos();
+                mostInteresting = interestWeight;
+                destCell = cell;
+                destPos = cell.GetPos();
             }
         }
 
@@ -70,6 +70,8 @@ public class BlackBoardLocal
         {
             destPos = FindClosestCellWithinRange(gridUnit, destPos, moveRange);
         }
+
+
 
         return destPos;
     }
@@ -102,6 +104,4 @@ public class BlackBoardLocal
 
         return closestPos;
     }
-
-    
 }

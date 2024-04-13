@@ -175,4 +175,9 @@ public class OccupancyMap : IGrid
     {
         return m_data.CloneGrid();
     }
+
+    public Grid GetGrid()
+    {
+        return m_data;
+    }
 }
