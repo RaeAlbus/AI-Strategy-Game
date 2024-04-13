@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   p_actionName: Place Turret
   p_maxActionResources: 3
-  m_range: 2
+  m_range: 1
   m_toInstantiate: {fileID: 6270176456412419729, guid: 70bca8bdb45d27747976ee3c08122558, type: 3}

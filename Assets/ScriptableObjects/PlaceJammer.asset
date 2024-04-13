@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   p_actionName: Place Jammer
   p_maxActionResources: 3
-  m_range: 1
+  m_range: 12
   m_toInstantiate: {fileID: 315623071249846268, guid: 86b35df4807208a4cbf9a48bfd0fb71f, type: 3}

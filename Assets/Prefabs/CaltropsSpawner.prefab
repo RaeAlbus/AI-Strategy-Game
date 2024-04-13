@@ -4847,8 +4847,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_effects: {fileID: 3188369642849240541, guid: 627a41f82aa9d3640a09ce62e0189834, type: 3}
   m_detonateRange: 1
-  m_traversability: 4
-  m_radius: 2
+  m_traversability: 2
+  m_radius: 3
   m_effect: {fileID: 1795346398846974079, guid: 278e43af264c5744aa3aa06179669bc4, type: 3}
 --- !u!65 &7669910049003964686
 BoxCollider:

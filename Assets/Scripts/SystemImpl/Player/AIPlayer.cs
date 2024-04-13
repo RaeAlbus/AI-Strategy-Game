@@ -99,8 +99,9 @@ public class AIPlayer : APlayer
         print(lb);
 
         var dest_pos = lb.selectDestination(for_unit);
+        var cells = PathingUtils.FloodCellArea(IGrid.Instance, for_unit.GetMove(), (int)sc_pos.x, (int)sc_pos.y, true, true);
 
         out_move_path.Add(start_cell);
-        out_move_path.AddRange(PathingUtils.AStar(IGrid.Instance, (int)sc_pos.x, (int)sc_pos.y, (int)dest_pos.x, (int)dest_pos.y));
+        out_move_path.AddRange(PathingUtils.AStar(IGrid.Instance, (int)sc_pos.x, (int)sc_pos.y, (int)dest_pos.x, (int)dest_pos.y, cells));
     }
 }

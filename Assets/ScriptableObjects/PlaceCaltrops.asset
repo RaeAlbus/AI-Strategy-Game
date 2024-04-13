@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3852fe13b8e5464bbc741c224b8f98c, type: 3}
   m_Name: PlaceCaltrops
   m_EditorClassIdentifier: 
-  p_actionName: Place Caltrops
-  p_maxActionResources: 2
-  m_range: 5
+  p_actionName: Throw Caltrops
+  p_maxActionResources: 4
+  m_range: 14
   m_toInstantiate: {fileID: 4631926956765031691, guid: ee1f01148f68da74fac5e0348c2c207f, type: 3}
