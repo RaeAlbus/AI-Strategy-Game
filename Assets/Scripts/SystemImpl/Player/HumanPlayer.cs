@@ -7,6 +7,7 @@ public class HumanPlayer : APlayer
 {
     [SerializeField] private CursorBehaviour m_cursor;
     [SerializeField] private GridUnit.ActionEntry m_freeAction;
+    [SerializeField] private float m_scaledSpeed = 4f;
 
     // hacky, but needed. Otherwise, the reference isn't properly passed into the event.
     private ReferenceContainer<GridUnit> m_selectedUnit;
@@ -14,6 +15,7 @@ public class HumanPlayer : APlayer
 
     private List<GridUnit> m_hasActedThisTurn;
     private bool m_canUndo;
+    private bool m_pendingSelection;
 
     protected override void Awake()
     {
@@ -29,6 +31,7 @@ public class HumanPlayer : APlayer
     public override void OnTurnStart()
     {
         m_hasActedThisTurn.Clear();
+        m_pendingSelection = false;
 
         int dead_units = 0;
         foreach (var unit in m_alliedUnits)
@@ -61,6 +64,8 @@ public class HumanPlayer : APlayer
 
     private bool IsAllySelectedPredicate()
     {
+        // this is the only time we dont care if we're pending a selection.
+
         if (m_cursor.Selected == null) return false;
 
         var component = GridUtils.GetComponentAtCell<GridUnit>(m_cursor.Selected);
@@ -127,6 +132,8 @@ public class HumanPlayer : APlayer
 
     public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
     {
+        m_pendingSelection = true;
+
         var event_seq = new List<EventQueue.EventEntry>
         {
             // draw area
@@ -142,7 +149,9 @@ public class HumanPlayer : APlayer
                     && (area == null || area.Contains(m_cursor.Selected))), // if there is no constraining area or if we're in it
                     logged: false), 
 
-            new(new DumpAreaEvent(), logged: false)
+            new(new DumpAreaEvent(), logged: false),
+
+            new(new LambdaEvent(true, () => { m_pendingSelection = false;  return null; }, () => m_pendingSelection = true), logged: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);
@@ -152,6 +161,8 @@ public class HumanPlayer : APlayer
 
     public override void HandleMoveDestinationSelection(GridUnit for_unit, List<ICell> out_move_path)
     {
+        m_pendingSelection = true;
+
         var cell_list = new List<ICell>();
         var event_seq = new List<EventQueue.EventEntry>
         {
@@ -187,9 +198,46 @@ public class HumanPlayer : APlayer
                 logged : false),
 
             // untoggle pathtrailing
-            new(new PathtraceToggleEvent(false, m_cursor.gameObject), logged: false)
+            new(new PathtraceToggleEvent(false, m_cursor.gameObject), logged: false),
+
+            new(new LambdaEvent(true, () => { m_pendingSelection = false;  return null; }, () => m_pendingSelection = true), logged: false)
         };
 
         p_eventQueue.AddSequenceToFront(event_seq);
+    }
+
+    public void ToggleTimescale(InputAction.CallbackContext context)
+    {
+        if (!context.canceled) return;
+
+        if (Time.timeScale <= 1f)
+        {
+            Time.timeScale = m_scaledSpeed;
+        }
+        else
+        {
+            Time.timeScale = 1f;
+        }
+    }
+
+    public void EndTurn(InputAction.CallbackContext context)
+    {
+        if (!context.canceled || m_pendingSelection || !m_canUndo) return;
+
+        p_eventQueue.Undo();
+
+        // if it's not your turn, you can't end it.
+        if (!m_canUndo) return;
+
+        p_eventQueue.DoInstantly(new ClearQueueEvent());
+
+        p_eventQueue.AddToQueue(new LambdaEvent(false, () =>
+            {
+                m_canUndo = false;
+                return null;
+            }, null));
+        p_eventQueue.AddToQueue(new ClearHistoryEvent());
+        p_eventQueue.AddToQueue(new NextTurnEvent());
+
     }
 }

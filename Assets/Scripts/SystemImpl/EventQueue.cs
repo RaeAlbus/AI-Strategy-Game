@@ -148,6 +148,17 @@ public class EventQueue : MonoBehaviour
         m_history.Clear();
     }
 
+    public void ClearQueue()
+    {
+        if (m_coroutine != null)
+        {
+            StopCoroutine(m_coroutine);
+            m_coroutine = null;
+        }
+
+        m_queue.Clear();
+    }
+
     private void DebugQueue()
     {
         var builder = new StringBuilder("Queue: \n");
