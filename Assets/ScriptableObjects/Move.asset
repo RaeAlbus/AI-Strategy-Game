@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   p_actionName: Move
   p_maxActionResources: 999
-  m_moveSpeed: 50
+  m_moveSpeed: 25

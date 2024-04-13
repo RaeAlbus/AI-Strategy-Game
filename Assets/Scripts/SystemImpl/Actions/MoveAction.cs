@@ -16,8 +16,12 @@ public class MoveAction : AUnitAction
             // follow unit
             new(new SetCameraTargetEvent(() => p_associatedUnit.transform), logged: false),
 
+            new(new PlayUnitAnimEvent(p_associatedUnit, UnitAnimations.WALK), logged: false),
+
             // do move action
             new(new MoveUnitEvent(p_associatedUnit, move_path, m_moveSpeed), logged: false),
+
+            new(new PlayUnitAnimEvent(p_associatedUnit, UnitAnimations.IDLE), logged: false),
 
             // clear move area
             new(new DumpAreaEvent(), logged: false)

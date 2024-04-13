@@ -19,7 +19,7 @@ public abstract class APlaceable : MonoBehaviour, IPlaceable
     {
         var unit = GridUtils.GetComponentAtCell<GridUnit>(cell);
 
-        GameObject.Instantiate(m_effects, m_grid.SnapPositionToGrid(cell.GetWorldPos()), Quaternion.identity);
+        GameObject.Instantiate(m_effects, cell.GetWorldPos() + m_grid.GetCellOffset(), Quaternion.identity);
 
         if (unit == null) return;
 

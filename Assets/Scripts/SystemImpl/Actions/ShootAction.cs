@@ -21,13 +21,17 @@ public class ShootAction : AMovePreviewUnitAction
 
         var event_sequence = new List<EventQueue.EventEntry>
         {
+            new(new SetCameraTargetEvent(() => p_associatedUnit.transform.position), logged: false),
+
             // play shoot animation
-            // TODO add to queue 
+            new(new PlayUnitAnimEvent(p_associatedUnit, UnitAnimations.SHOOT), logged: false),
+
+            new(new DelayEvent(0.65f), logged: false),
 
             // transfer camera to target
             new(new SetCameraTargetEvent(() => target_ref.Value.transform.position), logged: false),
 
-            new(new DelayEvent(0.75f), logged: false),
+            new(new DelayEvent(0.5f), logged: false),
 
             // damage target
             // this is instantaneous for now, but TODO

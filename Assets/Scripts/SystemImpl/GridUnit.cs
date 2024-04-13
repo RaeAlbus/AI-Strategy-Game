@@ -24,6 +24,9 @@ public class GridUnit : MonoBehaviour
     }
 
     [SerializeField] private UnityEvent<ICell> OnUnitDeath;
+    [SerializeField] private GameObject m_deathEffect;
+
+    [Space(10)]
 
     [SerializeField] private int m_maxHP = 1; // max hp
     [SerializeField] private int m_hp; // current hp
@@ -50,7 +53,7 @@ public class GridUnit : MonoBehaviour
         if (Physics.Raycast(transform.position, Vector3.down, out var hit, 900f))
         {
             var pos = transform.position;
-            pos.y = hit.point.y + 1f; // 1f comes from 1/2 capsule height, but im too lazy to get the component.
+            pos.y = hit.point.y + 2.5f; // 1f comes from 1/2 capsule height, but im too lazy to get the component.
             transform.position = pos;
         }
 
@@ -71,6 +74,9 @@ public class GridUnit : MonoBehaviour
         if (m_hp <= 0)
         {
             OnUnitDeath?.Invoke(m_currentCell);
+
+            GameObject.Instantiate(m_deathEffect, m_currentCell.GetWorldPos() + m_grid.GetCellOffset(), Quaternion.identity);
+
             Destroy(gameObject);
         } 
     }
