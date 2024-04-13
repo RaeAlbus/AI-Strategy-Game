@@ -122,6 +122,22 @@ public class Grid : IGrid
         this.cellMapping[pos] = cell;
     }
 
-    
+    public IGrid CloneGrid()
+    {
+        // Create a new instance of Grid with the same dimensions and mesh
+        Grid clonedGrid = new Grid(gridDimensions.x, gridDimensions.y, mesh);
+
+        // Iterate over the cells in the original grid
+        foreach (var kvp in cellMapping)
+        {
+            // Clone the cell
+            ICell clonedCell = kvp.Value.CloneCell(); // Assuming you have a CloneCell method in the ICell interface
+
+            // Set the cell in the cloned grid
+            clonedGrid.SetCell(kvp.Key, clonedCell);
+        }
+
+        return clonedGrid;
+    }
 }
 

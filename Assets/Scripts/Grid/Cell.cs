@@ -12,6 +12,7 @@ public interface ICell
     public enum State { Traversable, Obstacle};
     public float GetValue();
     public void SetValue(float value);
+    public ICell CloneCell();
 
     public float GetTraversability(); // 1f is regular cost, 0f is free, 2f is double cost, 100f is bruh
     public void SetTraversability(float value);
@@ -76,5 +77,10 @@ public class Cell : ICell
     public void SetTraversability(float value)
     {
         this.traversability = value;
+    }
+
+    public ICell CloneCell()
+    {
+        return new Cell(new Vector2(_pos.x, _pos.y), new Vector3(_worldPos.x, _worldPos.y, _worldPos.z), _state, norm, traversability);
     }
 }

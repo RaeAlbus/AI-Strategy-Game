@@ -77,4 +77,5 @@ public class Grid2 : IGrid
         Vector3 snappedWorldPos = new Vector3(snappedGridPos.x * scale + offset.x, position.y, snappedGridPos.y * scale + offset.z);
         return snappedWorldPos;
     }
+
 }

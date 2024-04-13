@@ -6,6 +6,7 @@ public class BlackBoardLocal
 {
     public OccupancyMap occupancyMap;
 
+
     public BlackBoardLocal(BlackBoardLocal board)
     {
         occupancyMap = board.occupancyMap;
@@ -17,7 +18,7 @@ public class BlackBoardLocal
     }
 
     // must be a DEEP copy of the occupancy map
-    public BlackBoardLocal Clone() { return null; }
+    public BlackBoardLocal Clone() { return new BlackBoardLocal(occupancyMap.CloneOccupancyMap()); }
 
     //Updates Occupancy Map for all the AI Enemies
     public void UpdateOccupancyForUnits()
@@ -46,6 +47,12 @@ public class BlackBoardLocal
         // Find most interesting cell in flood range 
         foreach (var kvp in cells)
         {
+            // Skip cells with units on them
+            if (GridUtils.GetComponentAtCell<GridUnit>(kvp) != null)
+            {
+                continue;
+            }
+
             // Calculate interest level based on occupancy map value
             float interest = occupancyMap.GetCellFromPos(kvp.GetPos()).GetValue();
 
@@ -80,6 +87,11 @@ public class BlackBoardLocal
         Vector2 closestPos = Vector2.zero;
         foreach (var cell in cellsInRange)
         {
+            if (GridUtils.GetComponentAtCell<GridUnit>(cell) != null)
+            {
+                continue;
+            }
+
             float distance = Vector2.Distance(cell.GetPos(), destination);
             if (distance < minDistance)
             {

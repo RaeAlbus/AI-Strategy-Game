@@ -11,7 +11,7 @@ public abstract class AMovePreviewUnitAction : AUnitAction
     protected ICell m_unitPositionCache;
     protected List<ICell> m_cellCache;
 
-    private void AssignValuesToCache(GridUnit prospective_unit)
+    protected void AssignValuesToCache(GridUnit prospective_unit)
     {
         if (m_unitID != prospective_unit.gameObject.GetInstanceID() || m_cellCache == null || prospective_unit.GetCurrentCell() != m_unitPositionCache)
         {

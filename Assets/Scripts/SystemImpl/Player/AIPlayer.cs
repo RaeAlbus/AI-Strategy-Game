@@ -34,7 +34,7 @@ public class AIPlayer : APlayer
             }
         }
 
-        p_eventQueue.AddToQueue(new DelayEvent(0.75f));
+        p_eventQueue.AddToQueue(new DelayEvent(0.25f));
 
         p_eventQueue.AddToQueue(new ProcessActionEvent(this, unit, valid_actions[UnityEngine.Random.Range(0, valid_actions.Count)]));
 
@@ -43,6 +43,7 @@ public class AIPlayer : APlayer
 
     public override void SelectTargetInArea(List<ICell> area, Func<ICell, bool> predicate)
     {
+        m_currentlyTargetedCell = null;
         // technically a stub implementation.
         // I was of the mind that the AI would pick a location, validating it during the decision process.
         // As such, we don't really need to re-evaluate it here since we already know it's good.
@@ -50,12 +51,26 @@ public class AIPlayer : APlayer
         // STUB (cheats, always targets the player)
 
         var go = GameObject.FindGameObjectsWithTag("Unit");
+        var gop = GameObject.FindGameObjectsWithTag("Placeable");
 
         foreach (var g in go)
         {
-            if (g.TryGetComponent<GridUnit>(out var component) && component.GetAllegiance() != GetAllegiance())
+            if (g.TryGetComponent<GridUnit>(out var component) && area.Contains(component.GetCurrentCell()) && component.GetAllegiance() != GetAllegiance())
             {
                 m_currentlyTargetedCell = component.GetCurrentCell();
+                break;
+            }
+        }
+
+        if (m_currentlyTargetedCell == null)
+        {
+            foreach (var g in gop)
+            {
+                if (g.TryGetComponent<GridUnit>(out var component) && area.Contains(component.GetCurrentCell()) && component.GetAllegiance() != GetAllegiance())
+                {
+                    m_currentlyTargetedCell = component.GetCurrentCell();
+                    break;
+                }
             }
         }
 

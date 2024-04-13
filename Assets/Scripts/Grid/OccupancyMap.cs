@@ -28,6 +28,19 @@ public class OccupancyMap : IGrid
         else
             UpdateTeamOccupancy();
     }
+
+    // Constructor that takes an existing OccupancyMap instance for cloning
+    public OccupancyMap(OccupancyMap original)
+    {
+        // Copy the width, height, maxUnitRangeDist, and any other relevant fields from the original
+        this.width = original.width;
+        this.height = original.height;
+        this.maxUnitRangeDist = original.maxUnitRangeDist;
+
+        // Clone the underlying grid using the original's grid
+        this.m_data = (Grid) original.CloneGrid();
+    }
+
     public void UpdateOccupancy()
     {
         List<KeyValuePair<Vector2Int, ICell>> updates = new List<KeyValuePair<Vector2Int, ICell>>();
@@ -151,5 +164,15 @@ public class OccupancyMap : IGrid
     public Vector3 SnapPositionToGrid(Vector3 position)
     {
         return m_data.SnapPositionToGrid(position);
+    }
+
+    public OccupancyMap CloneOccupancyMap()
+    {
+        return new OccupancyMap(this);
+    }
+
+    public IGrid CloneGrid()
+    {
+        return m_data.CloneGrid();
     }
 }

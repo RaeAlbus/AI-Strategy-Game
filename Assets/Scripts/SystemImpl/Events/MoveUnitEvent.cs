@@ -13,6 +13,8 @@ public class MoveUnitEvent : AEvent
 
     private CharacterController m_unitCC;
 
+    private ICell m_prevLog;
+
     public MoveUnitEvent(ReferenceContainer<GridUnit> unitContainer, List<ICell> path, float speed) : base(true)
     {
         m_unitContainer = unitContainer;
@@ -30,6 +32,8 @@ public class MoveUnitEvent : AEvent
         }
 
         m_initialPos = m_unitCC.transform.position;
+
+        m_prevLog = m_unitContainer.Value.GetCurrentCell();
 
         int index = 0;
 
@@ -57,6 +61,8 @@ public class MoveUnitEvent : AEvent
         final_pos.y = m_unitCC.transform.position.y;
 
         m_unitCC.transform.position = final_pos;
+
+        m_unitContainer.Value.UpdateCell();
     }
 
     public override void Undo()
@@ -64,5 +70,6 @@ public class MoveUnitEvent : AEvent
         if (m_unitCC == null) return;
 
         m_unitCC.transform.position = m_initialPos;
+        m_unitContainer.Value.SetCell(m_prevLog);
     }
 }

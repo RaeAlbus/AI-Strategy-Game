@@ -110,4 +110,11 @@ public class GridUnit : MonoBehaviour
     {
         return gameObject.name;
     }
+
+    public void UpdateCell()
+    {
+        m_currentCell = m_grid.GetCellFromWorldPos(transform.position);
+    }
+
+    public void SetCell(ICell cell) => m_currentCell = cell;
 }

@@ -10,6 +10,8 @@ public class ShootAction : AMovePreviewUnitAction
     // it'll just add events to the queue, really, nothing special.
     public override IEnumerator ActionEnumeration()
     {
+        AssignValuesToCache(p_associatedUnit); // wasteful to do this again, but the AI doesnt call this so it needs to happen?
+
         var event_queue = GameController.Instance.EventQueue;
 
         var start_pos = m_unitPositionCache;
