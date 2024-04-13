@@ -16,7 +16,7 @@ public class PlaceObjectEvent : AEvent
 
     public override IEnumerator Do()
     {
-        var go = GameObject.Instantiate(m_prefab, m_cell.Value.GetWorldPos(), Quaternion.identity);
+        var go = GameObject.Instantiate(m_prefab, m_cell.Value.GetWorldPos() + IGrid.Instance.GetCellOffset(), Quaternion.identity);
 
         if (go.TryGetComponent<APlaceable>(out var component))
         {

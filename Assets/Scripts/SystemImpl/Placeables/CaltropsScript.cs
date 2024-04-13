@@ -33,7 +33,7 @@ public class CaltropsScript : APlaceable
             if (ncell == cell) continue;
 
             var go = GameObject.Instantiate(m_effect);
-            go.transform.position = m_grid.SnapPositionToGrid(ncell.GetWorldPos());
+            go.transform.position = ncell.GetWorldPos() + m_grid.GetCellOffset();
             go.transform.localScale = (Vector3.right + Vector3.forward) * m_grid.GetCellScale() + Vector3.up;
 
             m_childStack.Push((go.transform, o_traverse));
